@@ -2764,6 +2764,21 @@ Object.assign(DICT,{
   'الطريق للقيادة':'Path to lead','مفتوحة من':'open of'
 });
 
+/* ---------- round 10: member detail, edit/delete modals ---------- */
+Object.assign(DICT,{
+  'رجوع للأعضاء':'Back to members','للقيادة':'to lead','أحداث النقاط':'Point events',
+  'الالتزام':'Commitment','الإنجاز':'Achievement','الفرق (١ أو ٢)':'Teams (1 or 2)',
+  'حفظ التعديلات':'Save changes','أيوه، احذف نهائيًا':'Yes, delete permanently',
+  'هيتحذف نهائيًا: الحساب، الكود، كل أحداث النقاط، وكل تسليماته. الخطوة دي':'Permanently deletes the account, code, all point events and all submissions. This step',
+  'مش بترجع':'cannot be undone','مفيش أعضاء في فريقك':'No members in your team yet',
+  'لسه محدش اتضاف للفريق ده.':'Nobody has been added to this team yet.'
+});
+PATTERNS.push(
+  [/^(\d+) مهمة$/, (m,a)=>`${a} tasks`],
+  [/^تعديل (.+)$/, (m,a)=>`Edit ${a}`],
+  [/^(\d+) نقطة من (\d+)$/, (m,a,b)=>`${a} of ${b} points`]
+);
+
 </script>
 </body>
 </html>
