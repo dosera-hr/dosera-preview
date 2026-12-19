@@ -594,7 +594,6 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
   .hero-kpis b{font-size:20px}
   #psub{display:none}
   #topbar .tb-title h1{font-size:15px}
-  #demoPill{display:none}
   .kpi{min-height:104px;padding:13px}
   .kpi-val{font-size:23px}
   .hero-kpis{gap:16px}
@@ -875,7 +874,6 @@ html[data-theme="light"] .tfbtn:not(.on) .tb-count{background:var(--surface-3)}
       <button class="iconbtn" id="menuBtn" aria-label="القائمة"></button>
       <div class="tb-title"><h1 id="ptitle">لوحة التحكم</h1><div class="sub" id="psub"></div></div>
       <div class="tb-right">
-        <span id="demoPill" class="b gold" hidden>وضع معاينة</span>
         <div id="who" class="who" hidden></div>
         <button class="iconbtn" id="out" hidden title="خروج" aria-label="خروج"></button>
       </div>
@@ -1342,7 +1340,7 @@ const DICT={
   'الرئيسية':'Dashboard','الأعضاء':'Members','حضور جلسة':'Attendance','تسجيل نقاط':'Log points',
   'مهامي':'My tasks','المهام':'Tasks','السجل':'Activity log','الإعدادات':'Settings',
   'أعضاء فريقي':'My team','مهام الفريق':'Team tasks','لوحة التحكم':'Dashboard',
-  'القائمة':'Menu','خروج':'Sign out','وضع معاينة':'Preview mode',
+  'القائمة':'Menu','خروج':'Sign out',
   'الأعضاء النشطون':'Active members','تحت المراجعة':'Awaiting review','إنذارات':'Warnings',
   'مهام متأخرة':'Overdue tasks','نشاط النقاط':'Points activity','توزيع الأعضاء':'Member status',
   'محتاجين متابعة':'Needs attention','آخر العمليات':'Recent activity','أفضل الأعضاء':'Top members',
@@ -1390,7 +1388,7 @@ Object.assign(DICT,{
   'قائد':'Lead','بدون فريق':'No team','حفظ':'Save','إلغاء':'Cancel',
   'إضافة عضو':'Add member','إضافة وتوليد كود':'Add and generate code','تنزيل النقاط CSV':'Download points CSV',
   'توليد كود':'New code','مراجعة التسليمات':'Review submissions',
-  'تسجيل الحضور':'Take attendance','وضع معاينة':'Preview mode','تبديل الوضع':'Toggle theme'
+  'تسجيل الحضور':'Take attendance','تبديل الوضع':'Toggle theme'
 });
 
 const PATTERNS=[
@@ -1452,74 +1450,6 @@ function toast(text,type){
   return el;
 }
 
-/* ---------------- demo mode ---------------- */
-let DEMO=false;
-const DEMO_ROLE=(new URLSearchParams(location.search).get('demo')||'').toLowerCase();
-function demoData(role){
-  const TEAMSX=['HR','CPT','PT','PRC','OLT','FU'];
-  /* بيانات تجريبية بالكامل — أسماء منسوخة الهوية، مش أعضاء حقيقيين */
-  const names=[['مدير النظام','admin','HR',0,0],['قائد ١','lead','PT',14,6],['قائدة ٢','lead','PRC',12,4],
-    ['قائدة ٣','lead','CPT',11,3],['قائد ٤','lead','OLT',10,2],['قائد ٥','lead','FU',13,5],
-    ['عضو ٠١','member','HR',9,1],['عضو ٠٢','member','HR',12,2],['عضو ٠٣','member','CPT',6,0],
-    ['عضو ٠٤','member','PT',4,0],['عضو ٠٥','member','OLT',2,0],['عضو ٠٦','member','PRC',7,1],
-    ['عضو ٠٧','member','FU',5,0],['عضو ٠٨','member','CPT',1,0],['عضو ٠٩','member','HR',8,1],
-    ['عضو ١٠','member','PT',3,0],['عضو ١١','member','OLT',11,2],['عضو ١٢','member','PRC',0,0],
-    ['عضو ١٣','member','FU',6,1],['عضو ١٤','member','HR',10,2]];
-  const pts=names.map((n,i)=>({id:'demo'+i,name:n[0],member_no:'M'+String(i+1).padStart(3,'0'),role:n[1],
-    teams:[n[2]],team:n[2],lead_of:n[1]==='lead'?n[2]:null,status:(i===10?'suspended':'active'),
-    commitment:n[3],achievement:n[4],counted:true}));
-  const cfg={start:12,w1:10,w2:6,rev:3,lead:24,cap:0,
-    vals:{attend:1,absent:-1,late:-1,minor:-1,major:-3,submit:2,ontime:1,init:2,event:3}};
-  const LAB=['حضور جلسة','تسليم مهمة','تأخير متكرر','مبادرة أو مساعدة خاصة','غياب بدون عذر','تنظيم فعالية','تسليم في الميعاد (إضافي)'];
-  const evs=[];let seed=7;
-  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
-  for(let d=13;d>=0;d--){
-    const day=new Date();day.setDate(day.getDate()-d);
-    const iso=day.toLocaleDateString('en-CA');
-    const n=Math.floor(rnd()*5)+(d%7===4?1:0);
-    for(let k=0;k<n;k++){
-      const p=pts[Math.floor(rnd()*pts.length)];
-      const li=Math.floor(rnd()*LAB.length);
-      evs.push({id:'e'+d+'_'+k,member_id:p.id,date:iso,label:LAB[li],cat:li===1||li===6||li===3||li===5?'A':'C',
-        pts:[1,2,-1,2,-1,3,1][li],note:'',created_at:iso+'T10:00:00Z'});
-    }
-  }
-  const TSTX=['prog','review','done','blocked','nostart'];
-  const tasks=[];const titles=['تجهيز محتوى الأسبوع الرابع','تقرير حضور شهر ديسمبر','تصميم بوست الحملة','مراجعة ملف الأعضاء الجدد','تنسيق فعالية اليوم المفتوح','تحديث بيانات الفرق'];
-  for(let i=0;i<14;i++){
-    const p=pts[Math.floor(rnd()*pts.length)];
-    const st=TSTX[Math.floor(rnd()*TSTX.length)];
-    const due=new Date();due.setDate(due.getDate()+Math.floor(rnd()*12)-4);
-    tasks.push({id:'t'+i,title:titles[i%titles.length],team:p.teams[0],assignee:p.id,pri:['low','med','high','urg'][Math.floor(rnd()*4)],
-      due:due.toLocaleDateString('en-CA'),status:st,group_id:i<4?'g1':null,file_paths:[],link:''});
-  }
-  const logRows=[
-    {id:'l1',action:'اعتماد مهمة',target:'تصميم بوست الحملة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*2).toISOString()},
-    {id:'l2',action:'تسجيل نقاط',target:'عضو ٠٢ — حضور جلسة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*5).toISOString()},
-    {id:'l3',action:'إضافة عضو',target:'عضو ١٤ (M020)',actor_id:'demo0',created_at:new Date(Date.now()-36e5*26).toISOString()},
-    {id:'l4',action:'اعتماد جماعي',target:'تجهيز محتوى الأسبوع الرابع',actor_id:'demo0',created_at:new Date(Date.now()-36e5*30).toISOString()},
-    {id:'l5',action:'تغيير الإعدادات',target:'إعدادات النقاط والحدود',actor_id:'demo0',created_at:new Date(Date.now()-36e5*52).toISOString()},
-    {id:'l6',action:'حذف حدث',target:'e42',actor_id:'demo0',created_at:new Date(Date.now()-36e5*70).toISOString()}
-  ];
-  let me=pts[0];
-  if(role==='lead')me=pts[1];
-  if(role==='member')me=pts[7];
-  let ev=evs, tk=tasks, ps=pts;
-  if(role==='member'){
-    ps=pts.filter(p=>p.id===me.id);
-    ev=evs.filter(e=>e.member_id===me.id);
-    tk=tasks.filter(t=>t.assignee===me.id);
-  }
-  if(role==='lead'){
-    const team=me.lead_of;
-    ps=pts.filter(p=>p.id===me.id||(p.teams||[]).includes(team));
-    const ids=new Set(ps.map(p=>p.id));
-    ev=evs.filter(e=>ids.has(e.member_id));
-    tk=tasks.filter(t=>ids.has(t.assignee));
-  }
-  return {me,cfg,pts:ps,evs:ev,tasks:tk,logRows};
-}
-
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
   admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','حضور جلسة','cal'],['add','تسجيل نقاط','plus'],
@@ -1565,11 +1495,6 @@ function loginScreen(){
     <button class="btn block mt" id="go" style="margin-top:14px">${svg('out')} دخول</button>
     <div class="msg mt" id="loginMsg"></div>
     <div class="login-foot">الكود شخصي — متبعتوش لحد.<br>لو ضاع، كلّم HR.</div>
-    <div class="login-alt">
-      <a class="btn g s" href="?demo=admin">معاينة الأدمن</a>
-      <a class="btn g s" href="?demo=lead">معاينة القائد</a>
-      <a class="btn g s" href="?demo=member">معاينة العضو</a>
-    </div>
   </div></div>`;
 }
 
@@ -1601,7 +1526,6 @@ function show(){
   const roleBadge=isAdmin()?'<span class="ro">مسؤول</span>':isLead()?`<span class="ro">قائد ${esc(me.lead_of||'')}</span>`:'';
   $('who').innerHTML=`<span class="avatar sm">${esc(ini)}</span><span style="min-width:0"><span class="wn">${esc(me.name)}${roleBadge}</span><span class="wt">${esc((me.teams||[]).join(' + ')||'بدون فريق')}</span></span>`;
   $('who').hidden=false;$('who').title=me.name;
-  $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
   const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:admSet}
@@ -1613,7 +1537,6 @@ function show(){
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
-    if(DEMO){toast('وضع المعاينة: التعديلات متعطلة.','info');return}
     if(b.dataset.busy)return;b.dataset.busy='1';b.setAttribute('aria-busy','true');b.disabled=true;
     try{await acts[b.dataset.do](b)}finally{if(document.body.contains(b)){b.disabled=false;b.removeAttribute('aria-busy');delete b.dataset.busy}}
   });
@@ -1938,50 +1861,21 @@ function memberHome(){
 }
 
 
-/* ---------------- preview gate (no real data without ?demo=) ---------------- */
-function gateScreen(){
-  return `<div class="login-wrap"><div class="login-card fade-up" style="max-width:520px">
-    <div class="mark">${svg('shield')}</div>
-    <h1>معاينة DOSERA HR</h1>
-    <div class="sub">نسخة معاينة للتصميم الجديد — منفصلة تمامًا عن الموقع الرسمي</div>
-    <div class="card" style="margin:18px 0;padding:14px;background:var(--gold-bg);border-color:transparent">
-      <div style="font-size:13px;line-height:1.7;color:var(--text-2)">
-        كل البيانات هنا <b>تجريبية ومنسوخة الهوية</b>. المعاينة مش بتتصل بحسابات أو بيانات حقيقية،
-        وأي إجراء فيها مش بيأثر على أي عضو.
-      </div>
-    </div>
-    <div class="login-alt" style="flex-direction:column;gap:10px">
-      <a class="btn gold block" href="?demo=admin">${svg('shield')} معاينة المسؤول</a>
-      <a class="btn g block" href="?demo=lead">${svg('users')} معاينة قائد الفريق</a>
-      <a class="btn g block" href="?demo=member">${svg('mark')} معاينة العضو</a>
-    </div>
-    <div class="login-foot">التصميم الجديد لسه تحت المراجعة — الموقع الرسمي شغال زي ما هو.</div>
-  </div></div>`;
-}
-
 /* ---------------- boot wiring ---------------- */
 (function init(){
   applyTheme();applyLang();
   const ob=$('out');
-  if(ob){ob.innerHTML=svg('out');const orig=ob.onclick;ob.onclick=(e)=>{if(DEMO){location.href=location.pathname;return}if(orig)return orig(e)}}
+  if(ob){ob.innerHTML=svg('out');const orig=ob.onclick;ob.onclick=(e)=>{if(orig)return orig(e)}}
   const mb=$('menuBtn');if(mb){mb.innerHTML=svg('menu');mb.onclick=()=>{$('sidebar').classList.add('open');$('scrim').classList.add('on')}}
   const sc=$('scrim');if(sc)sc.onclick=()=>{$('sidebar').classList.remove('open');sc.classList.remove('on')};
   $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}});
   const tb=$('themeBtn');if(tb)tb.onclick=toggleTheme;
   const lb=$('langBtn');if(lb)lb.onclick=toggleLang;
-  if(DEMO_ROLE){
-    DEMO=true;
-    const d=demoData(DEMO_ROLE==='lead'?'lead':DEMO_ROLE==='member'?'member':'admin');
-    me=d.me;cfg=d.cfg;pts=d.pts;evs=d.evs;tasks=d.tasks;logRows=d.logRows;
-    tab=(location.hash||'').replace('#','')||'home';loading=false;netErr=false;
-    setTimeout(show,0);
-  }else{
-    document.getElementById('sidebar').hidden=true;
-    document.getElementById('topbar').hidden=true;
-    document.getElementById('out').hidden=true;
-    document.getElementById('who').hidden=true;
-    document.getElementById('app').innerHTML=gateScreen();
-  }
+  document.getElementById('sidebar').hidden=true;
+  document.getElementById('topbar').hidden=true;
+  document.getElementById('out').hidden=true;
+  document.getElementById('who').hidden=true;
+  setTimeout(boot,0);
 })();
 
 /* =====================================================================
