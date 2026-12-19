@@ -1169,11 +1169,52 @@ const DICT={
   'الطريق للقيادة':'Path to lead','نقاط الالتزام':'Commitment points','نقاط الإنجاز':'Achievement points',
   'آخر ١٤ يوم':'Last 14 days','نظرة سريعة':'Overview','لوحة إدارة':'Admin dashboard'
 };
+
+Object.assign(DICT,{
+  'تسليم مستني قرار':'submission awaiting review','مؤهل للقيادة':'lead-ready','عضو نشط':'active members',
+  'تاسك مفتوح':'open tasks','وضع سليم':'healthy','لوحة إدارة DOSERA':'DOSERA admin',
+  'نظرة سريعة على الفريق والنقاط':'A quick view of the team and points',
+  'كل الحسابات، الفرق، والنقاط':'Accounts, teams and points',
+  'أقل الأعضاء في نقاط الالتزام':'Lowest commitment scores',
+  'إجمالي النقاط والطريق للقيادة':'Total points and the path to lead',
+  'سجل النشاط الإداري':'Administrative activity','حسب وضع الالتزام الحالي':'By current commitment status',
+  'مجموع النقاط المسجلة يوميًا':'Points recorded per day','كله سليم':'All clear',
+  'مفيش عضو محتاج متابعة دلوقتي.':'No member needs attention right now.',
+  'مفيش عمليات':'No activity yet','أي عملية إدارية هتتسجل هنا.':'Administrative actions will appear here.',
+  'افتح التاسكات':'Open tasks','كل الأعضاء':'All members','افتح':'Open',
+  'الطريق للقيادة':'Path to lead','نشاطي':'My activity','سجل نقاطي':'My points log',
+  'أعضاء تيمي':'My team members','تاسكات التيم':'Team tasks','تاسكاتي':'My tasks',
+  'قائد فريق':'Team lead','عضو في تيمك':'members in your team','إجمالي النقاط':'Total points',
+  'التزام':'Commitment','إنجاز':'Achievement','مكتمل':'complete','نقطة متبقية':'points to go',
+  'آخر ١٤ يوم':'Last 14 days','آخر ١٤ يوم — مجموع النقاط المسجلة يوميًا':'Last 14 days — points recorded per day',
+  'آخر ١٤ يوم — نشاط فريقك':'Last 14 days — your team activity','حدث':'events',
+  'قائد':'Lead','بدون تيم':'No team','حفظ':'Save','إلغاء':'Cancel',
+  'إضافة عضو':'Add member','إضافة وتوليد كود':'Add and generate code','تنزيل النقاط CSV':'Download points CSV',
+  'توليد كود':'New code','مراجعة التسليمات':'Review submissions',
+  'تسجيل الحضور':'Take attendance','وضع معاينة':'Preview mode','تبديل الوضع':'Toggle theme'
+});
+
 const PATTERNS=[
   [/^(\d+) من (\d+)$/, (m,a,b)=>`${a} of ${b}`],
   [/^(\d+) عضو$/, (m,a)=>`${a} members`],
   [/^من (\d+) تاسك$/, (m,a)=>`of ${a} tasks`],
-  [/^كل التيم \((\d+)\)$/, (m,a)=>`Whole team (${a})`]
+  [/^كل التيم \((\d+)\)$/, (m,a)=>`Whole team (${a})`],
+  [/^سليم · (\d+)$/, (m,a)=>`Healthy · ${a}`],
+  [/^إنذار أول · (\d+)$/, (m,a)=>`First warning · ${a}`],
+  [/^إنذار ثانٍ · (\d+)$/, (m,a)=>`Second warning · ${a}`],
+  [/^مراجعة · (\d+)$/, (m,a)=>`Review · ${a}`],
+  [/^أول (\d+) · ثاني (\d+) · مراجعة (\d+)$/, (m,a,b,c)=>`First ${a} · Second ${b} · Review ${c}`],
+  [/^من (\d+) تاسك مفتوح$/, (m,a)=>`of ${a} open tasks`],
+  [/^من (\d+) تاسك$/, (m,a)=>`of ${a} tasks`],
+  [/^(\d+) عضو في (\d+) فرق$/, (m,a,b)=>`${a} members in ${b} teams`],
+  [/^(\d+) عضو في تيمك$/, (m,a)=>`${a} members in your team`],
+  [/^(\d+) نقطة التزام$/, (m,a)=>`${a} commitment pts`],
+  [/^(\d+) موقوف$/, (m,a)=>`${a} suspended`],
+  [/^(\d+) من (\d+) نقطة$/, (m,a,b)=>`${a} of ${b} points`],
+  [/^(\d+)% مكتمل$/, (m,a)=>`${a}% complete`],
+  [/^(\d+) نقطة متبقية$/, (m,a)=>`${a} points to go`],
+  [/^عضو$/, ()=>'members'],
+  [/^إجمالي النقاط والطريق للقيادة \((\d+)\)$/, (m,a)=>`Total points and path to lead (${a})`]
 ];
 function t(s){return LANG==='en'?(DICT[s]||s):s}
 function translateDom(root){
@@ -1358,7 +1399,7 @@ function show(){
   });
   A.querySelectorAll('[data-f]').forEach(s=>{s.onchange=()=>{mf[s.dataset.f]=s.value;show()}});
   const tgSel=$('tg');if(tgSel){const sync=()=>{const a=$('tgt'),b=$('tgm');if(a)a.style.display=tgSel.value==='team'?'':'none';if(b)b.style.display=tgSel.value==='one'?'':'none'};tgSel.onchange=sync;sync()}
-  translateDom(A);translateDom($('topbar'));translateDom(N);
+  translateDom(document.body);
 }
 
 /* ---------------- charts ---------------- */
@@ -1417,6 +1458,19 @@ function sparkline(series){
 }
 
 /* ---------------- dashboards ---------------- */
+function dateLine(){
+  const d=new Date();
+  return LANG==='en'
+    ? d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+    : d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+}
+function timeFmt(iso){
+  if(!iso)return '';
+  const d=new Date(iso);
+  return LANG==='en'
+    ? d.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+    : d.toLocaleString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
 function greeting(){
   const h=new Date().getHours();
   return h<12?'صباح الخير':h<18?'مساء الخير':'مساء الخير';
@@ -1434,7 +1488,7 @@ function admHome(){
   const total=members.length;
   const series=activitySeries(14);
   const spark=series.map(x=>x.c+x.a);
-  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=dateLine();
   const leadReady=members.filter(p=>p.commitment+p.achievement>=cfg.lead).length;
 
   const hero=`<section class="hero fade-up" style="--i:0">
@@ -1546,7 +1600,7 @@ function admHome(){
       const ic=/اعتماد/.test(r.action)?'check':/نقاط|حضور/.test(r.action)?'plus':/عضو/.test(r.action)?'users':/حذف/.test(r.action)?'x':/إعدادات/.test(r.action)?'gear':'dot';
       return `<div class="feed-item"><span class="feed-ico">${svg(ic)}</span>
         <span class="feed-main"><b>${esc(r.action)}</b><span>${esc(r.target||'')} · ${esc(nm(r.actor_id))}</span></span>
-        <span class="feed-time">${esc(fmtDate(r.created_at))}</span></div>`}).join('')}</div>`
+        <span class="feed-time">${esc(timeFmt(r.created_at))}</span></div>`}).join('')}</div>`
     :`<div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div>`}
   </div>`;
 
@@ -1567,7 +1621,7 @@ function leadHome(){
   const rev=tasks.filter(t=>t.status==='review');
   const lateT=tasks.filter(late);
   const series=activitySeries(14);
-  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=dateLine();
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${greeting()}، ${esc(me.name.split(' ')[0])} <span aria-hidden="true">👋</span></h1>
@@ -1597,7 +1651,7 @@ function memberHome(){
   const tot=p.commitment+p.achievement,w=wst(p.commitment),pc=Math.min(100,Math.round(tot/cfg.lead*100));
   const mine=tasks.filter(t=>t.assignee===me.id);
   const openMine=mine.filter(t=>!['done','cancel'].includes(t.status));
-  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=dateLine();
   const series=activitySeries(14);
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
