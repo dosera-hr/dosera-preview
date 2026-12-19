@@ -1179,7 +1179,7 @@ async function zeroRowMsg(table,id,verb){
   return isAdmin()?'السجل مش موجود، أو اتحذف قبل كده.':`مش من حقك ${verb} السجل ده، أو السجل مش موجود.`;
 }
 async function mustAffect(res,table,id,verb){
-  if(res.error)return {ok:false,msg:'فشل: '+res.error.message};
+  if(res.error)return {ok:false,msg:isPermErr(res.error)?'مش مسموح لك بالإجراء ده.':('فشل: '+res.error.message)};
   const n=(res.data||[]).length;
   if(n>0)return {ok:true,n};
   return {ok:false,msg:await zeroRowMsg(table,id,verb)};
@@ -1195,7 +1195,7 @@ async function approveTask(t){
     if(/task not in review/i.test(m))return{err:"المهمة مش في حالة مراجعة."};
     if(/task not found/i.test(m))return{err:"المهمة مش موجود، أو اتحذف قبل كده."};
     if(/self approval/i.test(m))return{err:"مينفعش تعتمد مهمتك."};
-    if(/not allowed/i.test(m))return{err:"مش من حقك تعتمد المهمة دي."};
+    if(/42501|not allowed|row-level/i.test(m))return{err:"مش مسموح لك بالإجراء ده."};
     return{err:"فشل الاعتماد: "+m};
   }
   pendDone(form,p.id);
@@ -1213,7 +1213,7 @@ async function leadReview(t,decision,note){
     if(/not in review/i.test(m))return{err:"المهمة مش في حالة مراجعة."};
     if(/not found/i.test(m))return{err:"المهمة مش موجودة، أو اتحذفت قبل كده."};
     if(/self|own task/i.test(m))return{err:"مينفعش تعمل اعتماد مبدئي لمهمتك."};
-    if(/not allowed|permission|denied|policy/i.test(m))return{err:"مش من حقك تعمل اعتماد مبدئي للمهمة دي."};
+    if(/42501|not allowed|permission|denied|policy|row-level/i.test(m))return{err:"مش مسموح لك بالإجراء ده."};
     return{err:"فشل: "+m};
   }
   pendDone(form,p.id);
@@ -1278,7 +1278,8 @@ function dlCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dosera-points-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();
   banner='تم تنزيل ملف CSV.';show();
 }
-async function run(q,okTxt){loading=true;show();const r=await q;loading=false;if(r.error){msg='فشل: '+r.error.message}else{msg='';banner=okTxt||'تم تنفيذ العملية.'}await load();show()}
+function isPermErr(err){const m=String(((err&&err.code)||'')+' '+((err&&err.message)||''));return /42501|permission denied|row-level security|not allowed/i.test(m)}
+async function run(q,okTxt,permTxt){loading=true;show();const r=await q;loading=false;if(r.error){msg=isPermErr(r.error)?(permTxt||'مش مسموح لك بالإجراء ده.'):('فشل: '+r.error.message)}else{msg='';banner=okTxt||'تم تنفيذ العملية.'}await load();show()}
 const acts={
   addp:async()=>{const k=v('pe'),e=EV.find(x=>x[0]===k),mid=v('pm');
     const payload={p_member:mid,p_type:k,p_label:e[1],p_cat:e[2],p_pts:cfg.vals[k],p_note:v('pn')||null,p_date:v('pd')||null};
@@ -1297,7 +1298,7 @@ const acts={
     });
     msg='';await load();show()},
   delev:async b=>{const r=await sb.from('events').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'events',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف حدث',b.dataset.id,{event:b.dataset.id});banner='تم حذف الحدث.';msg='';await load();show()},
-  addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}let mode=v('tg')||'all';if(isLead()&&mode==='all')mode='team';const picked=pts.find(p=>p.id===v('tw'));if(isLead()&&mode==='one'&&(!picked||!(picked.teams||[]).includes(me.lead_of))){msg='تقدر تسند المهمة لعضو من فريقك بس.';return show()}const team=(mode==='one')?((isLead()&&me.lead_of)?me.lead_of:(((picked&&picked.teams)||[])[0]||null)):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
+  addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}let mode=v('tg')||'all';if(isLead()&&mode==='all')mode='team';const picked=pts.find(p=>p.id===v('tw'));if(isLead()&&mode==='one'&&(!picked||!(picked.teams||[]).includes(me.lead_of))){msg='تقدر تسند المهمة لعضو من فريقك بس.';return show()}const team=(mode==='one')?((isLead()&&me.lead_of)?me.lead_of:(((picked&&picked.teams)||[])[0]||null)):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}),null,'مينفعش تعمل مهمة غير لفريقك.')}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))),null,'مينفعش تعمل مهمة غير لفريقك.')},
   tg:b=>{document.querySelectorAll('.ch.g-'+b.dataset.g).forEach(r=>r.classList.toggle('open'))},
   deltk:async b=>{const r=await sb.from('tasks').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف مهمة',b.dataset.id,{task:b.dataset.id});banner='اتحذف المهمة.';msg='';await load();show()},
   lpre:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);
@@ -3187,7 +3188,9 @@ Object.assign(DICT,{
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
 Object.assign(DICT,{'فريقي':'My team','عضو من فريقي':'A member of my team',
-  'تقدر تسند المهمة لعضو من فريقك بس.':'You can only assign tasks to a member of your own team.'});
+  'تقدر تسند المهمة لعضو من فريقك بس.':'You can only assign tasks to a member of your own team.',
+  'مينفعش تعمل مهمة غير لفريقك.':'You cannot create a task outside your own team.',
+  'مش مسموح لك بالإجراء ده.':'You are not allowed to do this action.'});
 Object.assign(DICT,{
   'اعتماد مبدئي':'Pre-approve','إرجاع للعضو':'Return to member','معتمد مبدئيًا':'Pre-approved',
   'تأكيد الإرجاع':'Confirm return','ملاحظة للعضو (اختياري)':'Note for the member (optional)',
