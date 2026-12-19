@@ -1326,7 +1326,7 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme',THEME);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',THEME==='dark'?'#070b14':'#f3f5fa');
   const b=$('themeBtn');if(b)b.innerHTML=svg(THEME==='dark'?'sun':'moon');
-  if(b){b.title=THEME==='dark'?'التبديل للوضع الفاتح':'التبديل للوضع الغامق';b.setAttribute('aria-label',b.title)}
+  if(b){b.title=LANG==='en'?(THEME==='dark'?'Switch to light mode':'Switch to dark mode'):(THEME==='dark'?'التبديل للوضع الفاتح':'التبديل للوضع الغامق');b.setAttribute('aria-label',b.title)}
 }
 function applyLang(){
   document.documentElement.lang=LANG;
@@ -2720,6 +2720,9 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+
+Object.assign(DICT,{'افتح التسليمات':'Open submissions','افتح الأعضاء':'Open members','تحت المراجعة':'In review','ملغي':'Cancelled'});
+PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي): (\d+)$/,(m,a,b)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+': '+b)]);
 
 </script>
 </body>
