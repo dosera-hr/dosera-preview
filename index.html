@@ -743,6 +743,7 @@ html[data-theme="light"] .chip.info{color:var(--royal-600)}
 .bar.sm{height:6px;flex:1;min-width:60px}
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-3)}
 .fld label{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.fld>.field-search,.fld>.pick-list,.fld>.ev-grid{flex:0 0 auto;min-width:0}
 .legend-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .legend-dot.present{background:var(--royal-500)}
@@ -1517,16 +1518,8 @@ const ROLE_TABS={
   lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
   member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
 };
-const PAGE_META={
-  home:['لوحة التحكم','نظرة سريعة على الفريق والنقاط'],
-  mem:['الأعضاء','كل الحسابات، الفرق، والنقاط'],
-  att:['حضور جلسة','تسجيل حضور الجلسة لكل الأعضاء'],
-  add:['تسجيل نقاط','إضافة حدث نقاط لعضو'],
-  mine:['مهامي','المهام المسندة إليك'],
-  tsk:['المهام','إنشاء ومتابعة واعتماد التسليمات'],
-  log:['السجل','كل العمليات الإدارية'],
-  set:['الإعدادات','حدود الإنذار وقيم الأحداث']
-};
+/* page titles live in each screen's own hero; the topbar keeps chrome only */
+const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],tsk:['',''],log:['',''],set:['','']};
 
 let REVEAL=null;
 function grabReveal(){
@@ -2291,7 +2284,6 @@ function attRow(p){
   const cur=ATTST[p.id]||'present';
   return `<div class="att-row">
     <div class="att-who">${avatarOf(p)}<span class="att-nm"><b>${esc(p.name)}</b><span class="mono">${esc(p.member_no)}</span></span></div>
-    <span class="chip team">${esc((p.teams||[]).join(' + ')||'—')}</span>
     <div class="segbar" data-att="${p.id}">
       ${ATT.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}">${x}</button>`).join('')}
     </div>
