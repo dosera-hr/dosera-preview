@@ -1850,7 +1850,8 @@ function show(){
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
-    if(DEMO){toast(LANG==='en'?'Preview mode: editing is disabled.':'وضع المعاينة: التعديلات متعطلة.','info');return}
+    const READONLY_DO={opensess:1,attback:1,newatt:1,tf_all:1,tf_rev:1,goreview:1};
+    if(DEMO&&!READONLY_DO[b.dataset.do]){toast(LANG==='en'?'Preview mode: editing is disabled.':'وضع المعاينة: التعديلات متعطلة.','info');return}
     const doName=b.dataset.do;
     if(CFM[doName]&&b.dataset.confirmed!=='1'){
       const ok=await askConfirm(CFM[doName](b));
