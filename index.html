@@ -1713,7 +1713,7 @@ function demoData(role){
     pts.forEach((p,j)=>{
       if((j*3+i*5)%17===9)return;
       const st=(j+i*2)%13===5?'absent':((j*2+i)%9===4?'late':'attend');
-      evs.push({id:'se'+i+'_'+j,member_id:p.id,date:iso,
+      evs.push({id:'se'+i+'_'+j,member_id:p.id,date:iso,type:st,
         label:st==='attend'?'حضور جلسة':st==='absent'?'غياب بدون عذر':'تأخير متكرر',
         cat:'C',pts:st==='attend'?1:-1,note:'',session_id:id,created_at:iso+'T19:00:00Z'});
       row[st==='attend'?'present':st==='absent'?'absent':'late']++;
