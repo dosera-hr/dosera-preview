@@ -1388,7 +1388,7 @@ Object.assign(DICT,{
   'آخر ١٤ يوم':'Last 14 days','آخر ١٤ يوم — مجموع النقاط المسجلة يوميًا':'Last 14 days — points recorded per day',
   'آخر ١٤ يوم — نشاط فريقك':'Last 14 days — your team activity','حدث':'events',
   'قائد':'Lead','بدون فريق':'No team','حفظ':'Save','إلغاء':'Cancel',
-  'إضافة عضو':'Add member','إضافة وتوليد كود':'Add and generate code','تنزيل النقاط CSV':'Download points CSV',
+  'إضافة عضو':'Add member','إضافة وتوليد كود':'Add and generate code','تنزيل النقاط CSV':'Download points CSV','تنزيل CSV':'Download CSV',
   'توليد كود':'New code','مراجعة التسليمات':'Review submissions',
   'تسجيل الحضور':'Take attendance','وضع معاينة':'Preview mode','تبديل الوضع':'Toggle theme'
 });
@@ -1877,17 +1877,17 @@ function leadHome(){
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
         <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${LANG==='en'?'Team lead':'قائد فريق'} ${esc(team)}<span class="dot"></span>${members.length} عضو في فريقك</div></div>
-      <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} مهام الفريق${rev.length?` (${rev.length})`:''}</button>
+      <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} ${t('مهام الفريق')}${rev.length?` (${rev.length})`:''}</button>
         <button class="btn g" data-t="mem">${svg('users')} أعضاء فريقي</button></div>
     </div>
     <div class="hero-kpis">
-      <div><b class="num">${members.length}</b><span>عضو</span></div>
+      <div><b class="num">${members.length}</b><span>${LANG==='en'?'members':'عضو'}</span></div>
       <div><b class="num">${ok}</b><span>وضع سليم</span></div>
       <div><b class="num">${rev.length}</b><span>تحت المراجعة</span></div>
       <div><b class="num">${lateT.length}</b><span>متأخر</span></div>
     </div></section>
     <div class="kpis fade-up" style="--i:1">
-      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">أعضاء فريقي</span><span class="kpi-ico">${svg('users')}</span></div><div class="kpi-val num">${members.length}</div><div class="kpi-foot"><span>فريق ${esc(team)}</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">أعضاء فريقي</span><span class="kpi-ico">${svg('users')}</span></div><div class="kpi-val num">${members.length}</div><div class="kpi-foot"><span>${LANG==='en'?'Team ':'فريق '}${esc(team)}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">إنذارات</span><span class="kpi-ico warn">${svg('alert')}</span></div><div class="kpi-val num">${w1+w2}</div><div class="kpi-foot"><span>أول ${w1} · ثاني ${w2} · مراجعة ${rv}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">تحت المراجعة</span><span class="kpi-ico gold">${svg('tasks')}</span></div><div class="kpi-val num">${rev.length}</div><div class="kpi-foot"><span>تسليم مستني قرار</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">مهام متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div><div class="kpi-val num">${lateT.length}</div><div class="kpi-foot"><span>من ${tasks.length} مهمة</span></div></div>
@@ -1908,7 +1908,7 @@ function memberHome(){
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
         <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${esc((me.teams||[]).join(' + ')||'بدون فريق')}<span class="dot"></span><span class="b ${w[0]}">${w[1]}</span></div></div>
-      <div class="actions"><button class="btn gold" data-t="mine">${svg('mark')} مهامي${openMine.length?` (${openMine.length})`:''}</button></div>
+      <div class="actions"><button class="btn gold" data-t="mine">${svg('mark')} ${t('مهامي')}${openMine.length?` (${openMine.length})`:''}</button></div>
     </div>
     <div class="hero-kpis">
       <div><b class="num">${tot}</b><span>إجمالي النقاط</span></div>
@@ -2045,7 +2045,7 @@ function toolbar(list,total,showCsv){
         .map(([k,x])=>`<option value="${k}"${mf.st===k?' selected':''}>${x}</option>`).join('')}
     </select>
     <span class="tb-count">${list.length} من ${total}</span>
-    ${showCsv?`<button class="btn g s" data-do="csv">${svg('download')} تنزيل CSV</button>`:''}
+    ${showCsv?`<button class="btn g s" data-do="csv">${svg('download')} ${t('تنزيل CSV')}</button>`:''}
   </div>`;
 }
 function ptsCell(p){
@@ -2170,7 +2170,7 @@ function admMem(){
       <div class="ph-info"><b>${all.length} حساب</b><span class="sm muted"> · ${TEAMS.length} فرق · ${c.susp} موقوف</span></div>
       <div class="actions">
         <button class="btn gold" data-open="addModal">${svg('plus')} إضافة عضو</button>
-        ${rev?`<button class="btn g" data-do="goreview">${svg('tasks')} مراجعة التسليمات (${rev})</button>`:''}
+        ${rev?`<button class="btn g" data-do="goreview">${svg('tasks')} ${t('مراجعة التسليمات')} (${rev})</button>`:''}
       </div>
     </div>
     ${statStrip(c)}
@@ -2498,7 +2498,7 @@ function admLog(){
     ${days.map(d=>`<div class="log-day"><div class="log-dh">${dateShort(d)}</div>
       ${byDay[d].map(r=>`<div class="log-item" data-log>
         <span class="feed-ico ${logTone(r.action)}">${svg('dot')}</span>
-        <div class="log-main"><b>${esc(actL(r.action))}</b><span class="muted tiny">${esc(r.target||'')}</span></div>
+        <div class="log-main"><b>${esc(actL(r.action))}</b><span class="muted tiny">${esc(logTarget(r.target))}</span></div>
         <div class="log-side"><span class="tiny">${esc(nm(r.actor_id))}</span><span class="muted tiny">${relTime(r.created_at)}</span></div>
       </div>`).join('')}</div>`).join('')||`<div class="card"><div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div></div>`}
     </div>`;
@@ -2520,13 +2520,20 @@ function admSet(){
 }
 
 /* ---------- delegated wiring ---------- */
+function attLbl(k){
+  const ar=(ATT.find(a=>a[0]===k)||[k,k])[1];
+  if(LANG!=='en')return ar;
+  return DICT[ar]||({'present':'Present','excused':'Absent (excused)','absent':'Absent (no excuse)','late':'Late'}[k])||ar;
+}
 function attCounts(){
   const list=cnt();
   const c={present:0,excused:0,absent:0,late:0};
   list.forEach(p=>{const v=ATTST[p.id]||'present';c[v]=(c[v]||0)+1});
-  const sum=Object.entries(c).map(([k,n])=>`<span class="asum"><b>${n}</b> ${ATT.find(a=>a[0]===k)[1]}</span>`).join('');
+  const sum=Object.entries(c).map(([k,n])=>`<span class="asum"><b>${n}</b> ${attLbl(k)}</span>`).join('');
   const s=document.getElementById('attSum');if(s)s.innerHTML=sum;
-  const b=document.getElementById('sbInfo');if(b)b.innerHTML=`${list.length} عضو · ${c.absent+c.late} محتاجين متابعة`;
+  const b=document.getElementById('sbInfo');if(b)b.innerHTML=LANG==='en'
+    ? `${list.length} members \u00b7 ${c.absent+c.late} need attention`
+    : `${list.length} عضو · ${c.absent+c.late} محتاجين متابعة`;
 }
 function syncPrev(){
   const box=document.getElementById('prevBox');if(box)box.innerHTML=pointsPrev();
@@ -2700,6 +2707,19 @@ const ACT_EN={'اعتماد مهمة':'Task approved','تسجيل نقاط':'Poi
   'اعتماد تسليم':'Submission approved','رفض تسليم':'Submission rejected','إضافة مهمة':'Task created',
   'حذف مهمة':'Task deleted','إعادة تعيين الكود':'Code reset'};
 function actL(a){return LANG==='en'?(ACT_EN[a]||a):a}
+const LOG_EV={'حضور جلسة':'Attendance','تسليم مهمة':'Task submission','تأخير متكرر':'Repeated lateness',
+  'مبادرة أو مساعدة خاصة':'Initiative or special help','غياب بدون عذر':'Absent (no excuse)',
+  'تنظيم فعالية':'Event organisation','تسليم في الميعاد (إضافي)':'On-time delivery (bonus)',
+  'إعدادات النقاط والحدود':'Points and thresholds'};
+function logTarget(s){
+  if(LANG!=='en'||!s)return s||'';
+  return String(s).split(/( · | — )/).map(seg=>{
+    const k=seg.trim(); if(!k)return seg;
+    let out=LOG_EV[k]||DICT[k];
+    if(!out){const m=k.match(/^عضو (.+)$/); if(m)out='Member '+m[1];}
+    return out?seg.replace(k,out):seg;
+  }).join('');
+}
 PATTERNS.push(
   [/^· فريق (.*)$/, (m,a)=>`· Team ${a}`],
   [/^قائد فريق (.*)$/, (m,a)=>`Team lead ${a}`],
