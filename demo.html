@@ -1087,12 +1087,25 @@ async function load(){
   await loadSessions();
   return true;
 }
-/* attendance sessions: read surface is optional until the DB update lands */
+/* attendance sessions: list + per-session attendance counts */
 async function loadSessions(){
   try{
-    const r=await sb.from('attendance_sessions').select('*').order('date',{ascending:false}).limit(200);
+    const r=await sb.from('attendance_sessions').select('id,title,session_date,note').order('session_date',{ascending:false}).limit(200);
     if(r.error){SESS_OK=false;SESS=[];return false}
-    SESS=r.data||[];SESS_OK=true;return true;
+    const rows=(r.data||[]).map(x=>({id:x.id,title:x.title,session_date:x.session_date,note:x.note,
+      date:x.session_date,present:0,absent:0,late:0,excused:0,total:0}));
+    if(rows.length){
+      const ev=await sb.from('events').select('member_id,type,session_id').not('session_id','is',null).limit(5000);
+      if(!ev.error){
+        const byId={};rows.forEach(x=>{byId[x.id]=x});
+        (ev.data||[]).forEach(e=>{
+          const t=byId[e.session_id];if(!t)return;
+          const k=e.type==='attend'?'present':e.type==='absent'?'absent':e.type==='late'?'late':e.type==='excused'?'excused':null;
+          if(!k)return;t[k]++;t.total++;
+        });
+      }
+    }
+    SESS=rows;SESS_OK=true;return true;
   }catch(err){SESS_OK=false;SESS=[];return false}
 }
 
@@ -2650,13 +2663,15 @@ function attNew(){
     return `<div class="att-group"><div class="att-gh"><span class="chip team">${esc(tm)}</span><span class="muted">${rows.length}</span></div>${rows.map(attRow).join('')}</div>`;
   }).join('');
   const t=ATTVIEW;
+  const defTitle=LANG==='en'?('Meeting '+dateShort(t.date||today())):('ميتينج '+dateShort(t.date||today()));
+  const titleVal=(t.title!==undefined&&t.title!==null&&t.title!=='')?t.title:defTitle;
   return sHead(LANG==='en'?'New meeting':'جلسة جديدة',
     LANG==='en'?'Give it a title and a date, then mark every member.':'حدد عنوان وتاريخ الجلسة، بعدين سجّل حالة كل عضو.',
     `<button class="btn g s" data-do="attback">${svg('out')} ${LANG==='en'?'Back':'رجوع'}</button>`)
   +`<div class="card">
       <div class="row">
         <div class="grow"><label>${LANG==='en'?'Meeting title (optional)':'عنوان الجلسة (اختياري)'}</label>
-          <input id="stitle" value="${esc(t.title||'')}" placeholder="${LANG==='en'?'Weekly team meeting':'مثال: ميتينج الفريق الأسبوعي'}"></div>
+          <input id="stitle" value="${esc(titleVal)}" placeholder="${LANG==='en'?'Weekly team meeting':'مثال: ميتينج الفريق الأسبوعي'}"></div>
         <div><label>${LANG==='en'?'Date':'التاريخ'}</label>
           <input id="sdate" type="date" value="${esc(t.date||today())}"></div>
       </div>
