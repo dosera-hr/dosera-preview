@@ -884,6 +884,18 @@ img,svg,canvas{max-width:100%}
   #sidebar{z-index:45}
   body.sb-open{overflow:hidden;touch-action:none}
 }
+
+/* ---------- 8. MOBILE SIDEBAR: theme/lang buttons on top + safe-area ---------- */
+@media(max-width:860px){
+  #sidebar{padding-block-end:calc(16px + env(safe-area-inset-bottom))}
+  #sidebar .brand{order:0}
+  #sidebar .side-foot{order:1;margin:0 0 8px;padding:0 0 10px;border-top:0;border-bottom:1px solid rgba(255,255,255,.08)}
+  #sidebar .side-sec{order:2}
+  #sidebar #nav{order:3}
+  .side-foot .iconbtn{height:40px}
+  main#app{padding-block-end:calc(72px + env(safe-area-inset-bottom))}
+  .sticky-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
