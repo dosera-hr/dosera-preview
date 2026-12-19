@@ -258,6 +258,7 @@ html[data-theme="light"] .hero{
 
 /* KPI card */
 .kpi{display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;min-height:118px}
+.kpi[data-t],.kpi[data-do]{cursor:pointer}
 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .kpi-ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--royal-bg);color:var(--royal-400);flex:0 0 auto}
 .kpi-ico svg{width:18px;height:18px}
@@ -487,7 +488,7 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 .rank-item:nth-child(1) .rank-n{color:var(--gold-500)}
 .rank-main{flex:1;min-width:0}
 .rank-main b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rank-main .bar{margin-top:5px}
+.rank-main .bar{margin-top:6px;height:5px;max-width:230px}
 .rank-val{font-family:var(--font-num);font-size:13px;font-weight:600;flex:0 0 auto}
 
 /* legend */
@@ -560,11 +561,11 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 @media(max-width:860px){
   #shell{display:block}
   #sidebar{
-    position:fixed;inset-block:0;inset-inline-start:0;width:264px;flex:none;
-    transform:translateX(calc(-100% - 8px));transition:transform var(--t-med) var(--ease);
-    padding:18px 14px;align-items:stretch;
+    position:fixed;inset-block:0;inset-inline-start:0;width:270px;flex:none;z-index:45;
+    transform:translateX(105%);transition:transform var(--t-med) var(--ease);
+    padding:18px 14px;align-items:stretch;box-shadow:-24px 0 60px rgba(0,0,0,.5);
   }
-  html[dir="ltr"] #sidebar{transform:translateX(calc(-100% - 8px))}
+  html[dir="ltr"] #sidebar{transform:translateX(-105%)}
   #sidebar.open{transform:none!important}
   .brand{justify-content:flex-start;padding:6px 8px 18px}
   .brand-txt,.side-sec,#nav .lbl,#nav .cnt{display:block}
@@ -585,6 +586,13 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 }
 @media(max-width:560px){
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .hero .actions{display:grid;grid-template-columns:1fr;width:100%}
+  .hero .actions .btn{width:100%}
+  .hero-kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:18px}
+  .hero-kpis b{font-size:20px}
+  #psub{display:none}
+  #topbar .tb-title h1{font-size:15px}
+  #demoPill{display:none}
   .kpi{min-height:104px;padding:13px}
   .kpi-val{font-size:23px}
   .hero-kpis{gap:16px}
@@ -778,7 +786,7 @@ function delCard(){
   const p=pts.find(x=>x.id===delId);if(!p)return '';
   return `<div class="card" style="border-color:#b91c1c"><h2 style="color:#b91c1c">تأكيد حذف العضو</h2><div class="mt">هتحذف <b>${esc(p.name)}</b> (${esc(p.member_no)}) نهائيًا: حسابه وكوده وكل أحداثه ونقاطه. الخطوة دي مش بترجع.</div><div class="mt"><button class="btn" data-do="confirmdel" data-id="${p.id}" data-no="${esc(p.member_no)}" style="background:#b91c1c;border-color:#b91c1c">أيوه، احذف نهائي</button> <button class="btn g" data-do="canceldel">إلغاء</button></div></div>`;
 }
-const fmtDate=s=>s?new Date(s).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"";
+const fmtDate=s=>s?new Date(s).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"short",timeStyle:"short"}):"";
 async function log(action,target,details){try{await sb.from("activity_log").insert({actor_id:me.id,action,target:target||null,details:details||null})}catch(e){}}
 const PKEY='dosera_pending:', AKEY='dosera_active:';
 const newKey=()=>{try{return crypto.randomUUID()}catch(e){return 'k'+Date.now()+Math.random().toString(36).slice(2)}};
@@ -1426,7 +1434,7 @@ function admHome(){
   const total=members.length;
   const series=activitySeries(14);
   const spark=series.map(x=>x.c+x.a);
-  const todayTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   const leadReady=members.filter(p=>p.commitment+p.achievement>=cfg.lead).length;
 
   const hero=`<section class="hero fade-up" style="--i:0">
@@ -1454,17 +1462,17 @@ function admHome(){
       <div class="kpi-val num">${total}</div>
       <div class="kpi-foot"><span>${susp} موقوف</span>${sparkline(spark)}</div>
     </div>
-    <div class="card kpi hover">
+    <div class="card kpi hover" data-do="goreview" title="افتح التسليمات">
       <div class="kpi-top"><span class="kpi-lbl">تحت المراجعة</span><span class="kpi-ico gold">${svg('tasks')}</span></div>
       <div class="kpi-val num">${rev.length}</div>
       <div class="kpi-foot"><span>تسليم مستني قرار</span><span class="b gold no-dot">${rev.length?'افتح':'صفر'}</span></div>
     </div>
-    <div class="card kpi hover">
+    <div class="card kpi hover" data-t="mem" title="افتح الأعضاء">
       <div class="kpi-top"><span class="kpi-lbl">إنذارات</span><span class="kpi-ico warn">${svg('alert')}</span></div>
       <div class="kpi-val num">${w1+w2}</div>
       <div class="kpi-foot"><span>أول ${w1} · ثاني ${w2} · مراجعة ${rv}</span></div>
     </div>
-    <div class="card kpi hover">
+    <div class="card kpi hover" data-t="tsk" title="افتح التاسكات">
       <div class="kpi-top"><span class="kpi-lbl">تاسكات متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div>
       <div class="kpi-val num">${lateT.length}</div>
       <div class="kpi-foot"><span>من ${openT.length} تاسك مفتوح</span></div>
@@ -1497,7 +1505,11 @@ function admHome(){
     <div class="bar lg" style="display:flex;gap:2px;background:transparent">
       ${byStatus.map(s=>`<i style="width:${(s.v/tasks.length*100).toFixed(1)}%;background:${s.c}" title="${s.label}: ${s.v}"></i>`).join('')}
     </div>
-    <div class="legend">${byStatus.map(s=>`<span><i style="background:${s.c}"></i>${s.label} · ${s.v}</span>`).join('')}</div>
+    <div class="stack mt" style="gap:9px">
+      ${byStatus.map(s=>`<div class="between">
+        <span class="sm t2" style="display:flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:3px;background:${s.c};display:inline-block"></i>${s.label}</span>
+        <span class="sm num muted">${s.v}</span></div>`).join('')}
+    </div>
   </div>`;
 
   const attention=members.filter(p=>['w1','w2','review'].includes(wst(p.commitment)[0]))
@@ -1555,7 +1567,7 @@ function leadHome(){
   const rev=tasks.filter(t=>t.status==='review');
   const lateT=tasks.filter(late);
   const series=activitySeries(14);
-  const todayTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${greeting()}، ${esc(me.name.split(' ')[0])} <span aria-hidden="true">👋</span></h1>
@@ -1585,7 +1597,7 @@ function memberHome(){
   const tot=p.commitment+p.achievement,w=wst(p.commitment),pc=Math.min(100,Math.round(tot/cfg.lead*100));
   const mine=tasks.filter(t=>t.assignee===me.id);
   const openMine=mine.filter(t=>!['done','cancel'].includes(t.status));
-  const todayTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  const todayTxt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   const series=activitySeries(14);
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
