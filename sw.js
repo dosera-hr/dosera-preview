@@ -1,9 +1,10 @@
 /* DOSERA HR app-shell service worker.
    Caches the shell only. Never caches API/Supabase responses. */
-const CACHE = 'dosera-shell-v1';
+const CACHE = 'dosera-shell-v2';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
-  './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'];
+  './icons/icon-512-maskable.png', './icons/apple-touch-icon.png',
+  './icons/icon-180.png', './logo-horizontal.png', './logo-full.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
