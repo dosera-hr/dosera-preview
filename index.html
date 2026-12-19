@@ -772,6 +772,7 @@ html[data-theme="light"] .chip.info{color:var(--royal-600)}
 .segbtn{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-xs);padding:7px 6px;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;text-align:center;transition:background var(--t-fast),color var(--t-fast)}
 .segbtn:hover{color:var(--text)}
 .segbtn.on{background:var(--royal-500);color:#fff}
+.segbtn.on[data-v="present"]{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(61,220,151,.45)}
 .segbtn.on[data-v="absent"]{background:var(--danger)}
 .segbtn.on[data-v="late"]{background:var(--warn);color:#231a05}
 .segbtn.on[data-v="excused"]{background:var(--surface-3);color:var(--text)}
@@ -1508,7 +1509,7 @@ function toggleLang(){LANG=LANG==='en'?'ar':'en';savePref(LANG_KEY,LANG);applyLa
 
 /* ---------------- i18n ---------------- */
 const DICT={
-  'الرئيسية':'Dashboard','الأعضاء':'Members','حضور جلسة':'Attendance','تسجيل نقاط':'Log points',
+  'الرئيسية':'Dashboard','الأعضاء':'Members','الحضور':'Attendance','حضور جلسة':'Attendance','تسجيل نقاط':'Log points',
   'مهامي':'My tasks','المهام':'Tasks','السجل':'Activity log','الإعدادات':'Settings',
   'أعضاء فريقي':'My team','مهام الفريق':'Team tasks','لوحة التحكم':'Dashboard',
   'القائمة':'Menu','خروج':'Sign out','وضع معاينة':'Preview mode',
