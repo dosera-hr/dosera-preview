@@ -2723,6 +2723,7 @@ Object.assign(DICT,{'تسجيل نقاط':'Log points'});
 
 Object.assign(DICT,{'افتح التسليمات':'Open submissions','افتح الأعضاء':'Open members','تحت المراجعة':'In review','ملغي':'Cancelled'});
 PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي): (\d+)$/,(m,a,b)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+': '+b)]);
+PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي):$/,(m,a)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+':')]);
 
 </script>
 </body>
