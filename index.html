@@ -1704,7 +1704,7 @@ function demoData(role){
     }
   }
   /* attendance sessions (demo): every meeting has its own record */
-  const SESS_T=['ميتينج الفريق الأسبوعي','مراجعة أداء ديسمبر','جلسة تخطيط الحملة','ميتينج القادة'];
+  const SESS_T=['ميتينج الفريق','مراجعة أداء ديسمبر','جلسة تخطيط الحملة','ميتينج القادة'];
   const sessions=[];
   for(let i=0;i<4;i++){
     const day=new Date();day.setDate(day.getDate()-(i*5+1));
@@ -2673,12 +2673,12 @@ function attNew(){
   +`<div class="card">
       <div class="row">
         <div class="grow"><label>${LANG==='en'?'Meeting title (optional)':'عنوان الجلسة (اختياري)'}</label>
-          <input id="stitle" value="${esc(titleVal)}" placeholder="${LANG==='en'?'Weekly team meeting':'مثال: ميتينج الفريق الأسبوعي'}"></div>
+          <input id="stitle" value="${esc(titleVal)}" placeholder="${LANG==='en'?'e.g. team meeting':'مثال: ميتينج الفريق'}"></div>
         <div><label>${LANG==='en'?'Date':'التاريخ'}</label>
           <input id="sdate" type="date" value="${esc(t.date||today())}"></div>
       </div>
       <div class="row">
-        <div class="grow"><label>${LANG==='en'?'Note for everyone (optional)':'ملاحظة تتضاف للكل (اختياري)'}</label><input id="an" placeholder="${LANG==='en'?'Example: fourth week meeting':'مثال: جلسة الأسبوع الرابع'}"></div>
+        <div class="grow"><label>${LANG==='en'?'Note for everyone (optional)':'ملاحظة تتضاف للكل (اختياري)'}</label><input id="an" placeholder="${LANG==='en'?'e.g. task review meeting':'مثال: ميتينج مراجعة المهام'}"></div>
         <div class="legend-row">${ATT3.map(([k,x])=>`<span class="legend-dot ${k}"></span><span class="muted tiny">${attLbl(k)}</span>`).join('')}</div>
       </div>
       <div class="att-sum" id="attSum"></div>
@@ -3119,7 +3119,7 @@ Object.assign(DICT,{
   'إضافة عضو':'Add member','حذف العضو':'Delete member','تعديل العضو':'Edit member',
   'تفاصيل العضو':'Member details','كود جديد':'New code','إغلاق':'Close','الاسم الكامل':'Full name',
   'الفريق':'Team','الوضع':'Status','اكتب عنوان المهمة':'Task title',
-  'مثال: جلسة الأسبوع الرابع':'e.g. Week 4 session','حذف':'Delete','تأكيد':'Confirm',
+  'مثال: ميتينج مراجعة المهام':'e.g. task review meeting','حذف':'Delete','تأكيد':'Confirm',
   'حفظ':'Save','إلغاء':'Cancel','تأكيد الحذف':'Confirm deletion','الكود':'Code',
   'بحث بالاسم أو رقم العضو…':'Search by name or member ID…','ابحث في السجل…':'Search the log…',
   'رقم العضو':'Member ID','النقاط':'Points','ملاحظة':'Note','الحالة':'Status',
