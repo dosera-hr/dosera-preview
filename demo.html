@@ -1725,7 +1725,7 @@ function greeting(){
   if(LANG==='en')return h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   return LANG==='en'?(h<12?'Good morning':'Good evening'):(h<12?'صباح الخير':'مساء الخير');
 }
-function hello(name){return LANG==='en'?`<span dir="ltr" lang="en" style="font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif">${greeting()},</span> <span dir="auto">${name}</span>`:`${greeting()}، ${name}`}
+function hello(name){return LANG==='en'?`<span dir="ltr" lang="en" style="font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif">${greeting()},&nbsp;</span><span dir="auto">${name}</span>`:`${greeting()}، ${name}`}
 function admHome(){
   const members=cnt();
   const rev=tasks.filter(t=>t.status==='review');
