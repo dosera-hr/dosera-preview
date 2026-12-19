@@ -1635,6 +1635,8 @@ function memberHome(){
 /* ---------------- boot wiring ---------------- */
 (function init(){
   applyTheme();applyLang();
+  const ob=$('out');
+  if(ob){ob.innerHTML=svg('out');const orig=ob.onclick;ob.onclick=(e)=>{if(DEMO){location.href=location.pathname;return}if(orig)return orig(e)}}
   const mb=$('menuBtn');if(mb){mb.innerHTML=svg('menu');mb.onclick=()=>{$('sidebar').classList.add('open');$('scrim').classList.add('on')}}
   const sc=$('scrim');if(sc)sc.onclick=()=>{$('sidebar').classList.remove('open');sc.classList.remove('on')};
   $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}});
