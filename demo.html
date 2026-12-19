@@ -854,6 +854,37 @@ html[data-theme="light"] .tfbtn:not(.on) .tb-count{background:var(--surface-3)}
   .sticky-bar .btn{width:100%}
   .ev-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- 6. MOBILE OVERFLOW HARDENING (layout only, no redesign) ---------- */
+.dash,.dash-2,.dash-3,.kpis,.statstrip,.two-col,.set-grid,.ev-grid,.theme-opts,.att-row,.segbar,#shell,#main,#app{min-width:0;max-width:100%}
+.dash-2>*,.dash-3>*,.kpis>*,.statstrip>*,.two-col>*,.set-grid>*,.ev-grid>*,.theme-opts>*,.hero-row>*,.hero-kpis>*,.card>*,.feed-item>*,.rank-item>*,.mcard>*,.log-item>*{min-width:0}
+.dash-2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.statstrip{grid-template-columns:repeat(6,minmax(0,1fr))}
+.two-col{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+img,svg,canvas{max-width:100%}
+.feed-main b,.rank-main b,.att-nm,.mcard-t,.log-main,.brand-txt,.who,.feed-main,.rank-main{min-width:0;overflow-wrap:anywhere}
+.chip,.b,.badge{max-width:100%;white-space:normal}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-2,.dash-3{grid-template-columns:minmax(0,1fr)}.statstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.statstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.statstrip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two-col{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 7. MOBILE SIDEBAR TOGGLE (always visible, UI only) ---------- */
+@media(max-width:860px){
+  #menuBtn{
+    position:fixed;z-index:46;inset-block-start:10px;inset-inline-start:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;border-radius:14px;
+    background:var(--surface-2);border:1px solid var(--line);
+    box-shadow:0 10px 26px rgba(0,0,0,.38);color:var(--text);
+  }
+  #menuBtn[aria-expanded="true"]{background:var(--royal);border-color:transparent;color:#fff}
+  #topbar{padding-inline-start:66px}
+  #scrim{z-index:35}
+  #sidebar{z-index:45}
+  body.sb-open{overflow:hidden;touch-action:none}
+}
 </style>
 </head>
 <body>
@@ -1970,9 +2001,23 @@ function gateScreen(){
   applyTheme();applyLang();
   const ob=$('out');
   if(ob){ob.innerHTML=svg('out');const orig=ob.onclick;ob.onclick=(e)=>{if(DEMO){location.href=location.pathname;return}if(orig)return orig(e)}}
-  const mb=$('menuBtn');if(mb){mb.innerHTML=svg('menu');mb.onclick=()=>{$('sidebar').classList.add('open');$('scrim').classList.add('on')}}
-  const sc=$('scrim');if(sc)sc.onclick=()=>{$('sidebar').classList.remove('open');sc.classList.remove('on')};
-  $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}});
+  function setSb(on){
+    const sb=$('sidebar'),sc=$('scrim'),mb=$('menuBtn');
+    if(!sb)return;
+    sb.classList.toggle('open',!!on);
+    if(sc)sc.classList.toggle('on',!!on);
+    document.body.classList.toggle('sb-open',!!on);
+    if(mb){mb.setAttribute('aria-expanded',on?'true':'false');
+      const lbl=on?(LANG==='en'?'Close menu':'اقفل القائمة'):(LANG==='en'?'Open menu':'افتح القائمة');
+      mb.setAttribute('aria-label',lbl);mb.setAttribute('title',lbl)}
+  }
+  window.__sbToggle=setSb;
+  const mb=$('menuBtn');if(mb){mb.innerHTML=svg('menu');mb.setAttribute('aria-expanded','false');
+    mb.onclick=()=>{const sb=$('sidebar');setSb(!(sb&&sb.classList.contains('open')))}}
+  const sc=$('scrim');if(sc)sc.onclick=()=>setSb(false);
+  $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){setSb(false)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setSb(false)});
+  window.addEventListener('resize',()=>{if(window.innerWidth>860)setSb(false)});
   const tb=$('themeBtn');if(tb)tb.onclick=toggleTheme;
   const lb=$('langBtn');if(lb)lb.onclick=toggleLang;
   if(DEMO_ROLE){
