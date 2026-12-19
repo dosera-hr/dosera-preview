@@ -1432,8 +1432,8 @@ function translateDom(root){
     if(!out)for(const [re,fn] of PATTERNS){const m=key.match(re);if(m){out=fn(...m);break}}
     if(out)n.nodeValue=raw.replace(key,out);
   });
-  root.querySelectorAll('[placeholder],[title]').forEach(el=>{
-    ['placeholder','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&DICT[v.trim()])el.setAttribute(a,DICT[v.trim()])});
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    ['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&DICT[v.trim()])el.setAttribute(a,DICT[v.trim()])});
   });
 }
 
@@ -2705,6 +2705,20 @@ PATTERNS.push(
   [/^قائد فريق (.*)$/, (m,a)=>`Team lead ${a}`],
   [/^(\d+) عضو$/, (m,a)=>`${a} members`]
 );
+
+
+/* ---------- round 4: labels, placeholders, aria ---------- */
+['اعتماد مهمة','تسجيل نقاط','إضافة عضو','اعتماد جماعي','تغيير الإعدادات','حذف حدث','حذف عضو','تعديل عضو','تسجيل حضور'].forEach(k=>{delete DICT[k]});
+Object.assign(DICT,{
+  'إضافة عضو':'Add member','حذف العضو':'Delete member','تعديل العضو':'Edit member',
+  'تفاصيل العضو':'Member details','كود جديد':'New code','إغلاق':'Close','الاسم الكامل':'Full name',
+  'الفريق':'Team','الوضع':'Status','اكتب عنوان المهمة':'Task title',
+  'مثال: جلسة الأسبوع الرابع':'e.g. Week 4 session','حذف':'Delete','تأكيد':'Confirm',
+  'حفظ':'Save','إلغاء':'Cancel','تأكيد الحذف':'Confirm deletion','الكود':'Code',
+  'بحث بالاسم أو رقم العضو…':'Search by name or member ID…','ابحث في السجل…':'Search the log…',
+  'رقم العضو':'Member ID','النقاط':'Points','ملاحظة':'Note','الحالة':'Status',
+  'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
+});
 
 </script>
 </body>
