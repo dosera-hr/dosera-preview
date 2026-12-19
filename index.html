@@ -705,6 +705,23 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
   .two-col{grid-template-columns:1fr}
   .mem-table{display:none}
 }
+
+.theme-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.theme-opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;text-align:start;font:inherit;color:inherit;transition:border-color var(--t-fast),background var(--t-fast),transform var(--t-fast)}
+.theme-opt:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.theme-opt.on{border-color:var(--royal-500);box-shadow:0 0 0 3px rgba(47,107,255,.18)}
+.tp{width:74px;height:48px;border-radius:9px;overflow:hidden;display:grid;grid-template-rows:12px 1fr;border:1px solid var(--line-2);flex:0 0 auto}
+.tp i{display:block}
+.tp i:nth-child(1){grid-column:1;height:12px}
+.tp-dark{background:#070b14}.tp-dark i:nth-child(1){background:#0e1626}.tp-dark i:nth-child(2){background:#121d31;margin:6px}.tp-dark i:nth-child(3){background:#2f6bff;width:26px;height:5px;border-radius:3px;margin:-14px 6px 0 auto}
+.tp-light{background:#f3f5fa}.tp-light i:nth-child(1){background:#0d1526}.tp-light i:nth-child(2){background:#ffffff;margin:6px}.tp-light i:nth-child(3){background:#1f4fe0;width:26px;height:5px;border-radius:3px;margin:-14px 6px 0 auto}
+.tp-t{flex:1;min-width:0}
+.tp-t b{display:block;font-size:13.5px;font-weight:600}
+.tp-t span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.tp-check{color:var(--royal-400);width:18px;height:18px;flex:0 0 auto}
+.ph-info{font-size:14px}
+.ph-info b{font-size:15px}
+@media(max-width:560px){.theme-opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1162,21 +1179,31 @@ const svg=(n,cls)=>`<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stro
 
 /* ---------------- theme ---------------- */
 const THEME_KEY='dosera.theme', LANG_KEY='dosera.lang';
-let THEME='dark', LANG='ar';
+let THEME='dark', LANG='ar', PREFS_USER=null;
+function prefsKey(base){return base+':'+((typeof me!=='undefined'&&me&&me.id)||'anon')}
+function loadPrefs(uid){
+  PREFS_USER=uid;
+  try{
+    THEME=localStorage.getItem(prefsKey(THEME_KEY))||localStorage.getItem(THEME_KEY)||'dark';
+    LANG=localStorage.getItem(prefsKey(LANG_KEY))||localStorage.getItem(LANG_KEY)||'ar';
+  }catch(e){}
+}
+function savePref(base,val){try{localStorage.setItem(prefsKey(base),val)}catch(e){}}
 try{THEME=localStorage.getItem(THEME_KEY)||'dark';LANG=localStorage.getItem(LANG_KEY)||'ar'}catch(e){}
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',THEME);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',THEME==='dark'?'#070b14':'#f3f5fa');
   const b=$('themeBtn');if(b)b.innerHTML=svg(THEME==='dark'?'sun':'moon');
-  if(b)b.title=THEME==='dark'?'الوضع الفاتح':'الوضع الغامق';
+  if(b){b.title=THEME==='dark'?'التبديل للوضع الفاتح':'التبديل للوضع الغامق';b.setAttribute('aria-label',b.title)}
 }
 function applyLang(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=LANG==='en'?'ltr':'rtl';
   const b=$('langBtn');if(b){b.textContent=LANG==='en'?'ع':'EN';b.title=LANG==='en'?'العربية':'English'}
 }
-function toggleTheme(){THEME=THEME==='dark'?'light':'dark';try{localStorage.setItem(THEME_KEY,THEME)}catch(e){}applyTheme();show()}
-function toggleLang(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}applyLang();show()}
+function setTheme(v){THEME=v;savePref(THEME_KEY,v);applyTheme();show()}
+function toggleTheme(){setTheme(THEME==='dark'?'light':'dark')}
+function toggleLang(){LANG=LANG==='en'?'ar':'en';savePref(LANG_KEY,LANG);applyLang();show()}
 
 /* ---------------- i18n ---------------- */
 const DICT={
@@ -1416,6 +1443,7 @@ function loginScreen(){
 
 function show(){
   const A=$('app'),N=$('nav'),side=$('sidebar');
+  if(me&&me.id!==PREFS_USER)loadPrefs(me.id);
   applyTheme();applyLang();
   if(!me){
     side.hidden=true;$('topbar').hidden=true;$('out').hidden=true;$('who').hidden=true;
@@ -1443,7 +1471,7 @@ function show(){
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
-  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:admSet}
+  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:()=>themeCard()+admSet()}
     :role==='lead'?{home:leadHome,mine:myTasksCard,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
@@ -1465,7 +1493,25 @@ function show(){
     else toast(v,'info');
   });
   A.querySelectorAll('[data-reveal-x]').forEach(b=>b.onclick=()=>{REVEAL=null;b.closest('.reveal').remove()});
+  A.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
   translateDom(document.body);
+}
+
+/* ---------------- settings: appearance ---------------- */
+function themeCard(){
+  const opt=(k,label,desc)=>`<button class="theme-opt ${THEME===k?'on':''}" data-theme-set="${k}" type="button">
+      <span class="tp tp-${k}"><i></i><i></i><i></i></span>
+      <span class="tp-t"><b>${label}</b><span>${desc}</span></span>
+      <span class="tp-check">${THEME===k?svg('check'):''}</span></button>`;
+  return `<div class="card fade-up"><div class="card-h">
+      <div><h2>المظهر</h2><div class="sub">بيتحفظ على الجهاز للحساب الحالي بس — كل مستخدم ليه اختياره</div></div>
+      <div class="card-tools"><span class="b royal no-dot">${THEME==='dark'?'غامق':'فاتح'}</span></div></div>
+    <div class="theme-opts">
+      ${opt('dark','غامق · Dark Premium','كحلي غامق، أزرق ملكي، لمسات ذهبية')}
+      ${opt('light','فاتح · Light','خلفيات فاتحة وبطاقات بيضا، والسايدبار كحلي')}
+    </div>
+    <div class="note mt">التبديل السريع موجود كمان في أسفل السايدبار جنب زرار اللغة.</div>
+  </div>`;
 }
 
 /* ---------------- charts ---------------- */
@@ -1952,7 +1998,7 @@ function admMem(){
   const all=cnt(),list=filtered(),c=memStats(all),rev=tasks.filter(t=>t.status==='review').length;
   return `<div class="dash">
     <div class="page-h fade-up">
-      <div><h1>الأعضاء</h1><div class="sub">${all.length} حساب في ${TEAMS.length} فرق · ${c.susp} موقوف</div></div>
+      <div class="ph-info"><b>${all.length} حساب</b><span class="sm muted"> · ${TEAMS.length} فرق · ${c.susp} موقوف</span></div>
       <div class="actions">
         <button class="btn gold" data-open="addModal">${svg('plus')} إضافة عضو</button>
         ${rev?`<button class="btn g" data-do="goreview">${svg('tasks')} مراجعة التسليمات (${rev})</button>`:''}
@@ -1974,7 +2020,7 @@ function leadMem(){
   const all=cnt(),list=filtered(),c=memStats(all);
   return `<div class="dash">
     <div class="page-h fade-up">
-      <div><h1>أعضاء فريقي</h1><div class="sub">فريق ${esc(me.lead_of||'')} · ${all.length} عضو</div></div>
+      <div class="ph-info"><b>${all.length} عضو</b><span class="sm muted"> · فريق ${esc(me.lead_of||'')}</span></div>
     </div>
     ${statStrip(c)}
     <div class="card fade-up" style="--i:1;padding:14px">
