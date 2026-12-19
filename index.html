@@ -1356,6 +1356,13 @@ const DICT={
   'التزام':'Commitment','إنجاز':'Achievement','الوضع':'Status','إجراءات':'Actions','الوقت':'Time',
   'العملية':'Action','التفاصيل':'Details','بواسطة':'By','العضو':'Member','حفظ':'Save','إلغاء':'Cancel',
   'تعديل':'Edit','حذف':'Delete','دخول':'Sign in','بحث':'Search','حساب':'Account',
+  'دخول الأعضاء':'Member sign in','الكود الخاص بيك':'Your code',
+  'DOSERA HR · بوابة إدارة الفريق':'DOSERA HR · Team management portal',
+  'الكود شخصي — متبعتوش لحد.':'Your code is personal — do not share it.',
+  'لو ضاع، كلّم HR.':'Lost it? Talk to HR.',
+  'الكود غلط. اتأكد منه أو كلّم HR.':'Wrong code. Check it or talk to HR.',
+  'الكود غير مكتمل.':'The code is incomplete.',
+  'جارٍ التحميل…':'Loading…',
   'من':'of','مهمة':'task','مهام':'tasks','عضو':'member','أعضاء':'members','يوم':'days',
   'مراجعة التسليمات':'Review submissions','تسجيل الحضور':'Take attendance','افتح':'Open',
   'الطريق للقيادة':'Path to lead','نقاط الالتزام':'Commitment points','نقاط الإنجاز':'Achievement points',
@@ -1576,6 +1583,7 @@ function show(){
     if(msg){const m=$('loginMsg');if(m)m.textContent=msg}
     $('go').onclick=login;
     $('code').onkeydown=e=>{if(e.key==='Enter')login()};
+    translateDom(document.body);
     return;
   }
   side.hidden=false;$('topbar').hidden=false;$('out').hidden=false;
