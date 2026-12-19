@@ -1432,8 +1432,12 @@ function barChart(data){
   const max=Math.max(1,...data.map(x=>x.c+x.a));
   const step=(W-padL-padR)/data.length, bw=Math.min(26,step*0.56);
   const y=v=>padT+(H-padT-padB)*(1-v/max);
-  let g='';
-  for(let i=0;i<=3;i++){const v=max*i/3;g+=`<line class="grid-line" x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${padL-8}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`}
+  let g='',prev=null;
+  for(let i=0;i<=3;i++){
+    const v=max*i/3,rv=Math.round(v);
+    if(rv===prev)continue;prev=rv;
+    g+=`<line class="grid-line" x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${padL-8}" y="${y(v)+3}" text-anchor="end">${rv}</text>`;
+  }
   const bars=data.map((x,i)=>{
     const cx=padL+step*i+step/2, tot=x.c+x.a;
     const hC=(H-padT-padB)*(x.c/max), hA=(H-padT-padB)*(x.a/max);
