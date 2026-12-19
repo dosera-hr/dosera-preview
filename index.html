@@ -1473,8 +1473,10 @@ function timeFmt(iso){
 }
 function greeting(){
   const h=new Date().getHours();
-  return h<12?'صباح الخير':h<18?'مساء الخير':'مساء الخير';
+  if(LANG==='en')return h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  return h<12?'صباح الخير':'مساء الخير';
 }
+function hello(name){return greeting()+(LANG==='en'?', ':'، ')+name}
 function admHome(){
   const members=cnt();
   const rev=tasks.filter(t=>t.status==='review');
@@ -1494,11 +1496,11 @@ function admHome(){
   const hero=`<section class="hero fade-up" style="--i:0">
     <div class="hero-row">
       <div>
-        <h1>${greeting()}، ${esc(me.name.split(' ')[0])} <span aria-hidden="true">👋</span></h1>
+        <h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
         <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>لوحة إدارة DOSERA<span class="dot"></span>${total} عضو في ${TEAMS.length} فرق</div>
       </div>
       <div class="actions">
-        <button class="btn gold" data-do="goreview">${svg('tasks')} مراجعة التسليمات${rev.length?` (${rev.length})`:''}</button>
+        <button class="btn gold" data-do="goreview">${svg('tasks')} ${t('مراجعة التسليمات')}${rev.length?` (${rev.length})`:''}</button>
         <button class="btn g" data-t="att">${svg('cal')} تسجيل الحضور</button>
       </div>
     </div>
@@ -1543,7 +1545,7 @@ function admHome(){
 
   const statusMix=`<div class="card fade-up" style="--i:3">
     <div class="card-h"><div><h2>توزيع الأعضاء</h2><div class="sub">حسب وضع الالتزام الحالي</div></div></div>
-    ${donut([{v:ok,c:C_OK},{v:w1,c:C_WARN},{v:w2,c:C_DANGER},{v:rv,c:'#8b5cf6'}],total,'عضو')}
+    ${donut([{v:ok,c:C_OK},{v:w1,c:C_WARN},{v:w2,c:C_DANGER},{v:rv,c:'#8b5cf6'}],total,LANG==='en'?'members':'عضو')}
     <div class="legend">
       <span><i style="background:${C_OK}"></i>سليم · ${ok}</span>
       <span><i style="background:${C_WARN}"></i>إنذار أول · ${w1}</span>
@@ -1624,7 +1626,7 @@ function leadHome(){
   const todayTxt=dateLine();
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
-      <div><h1>${greeting()}، ${esc(me.name.split(' ')[0])} <span aria-hidden="true">👋</span></h1>
+      <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
         <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>قائد فريق ${esc(team)}<span class="dot"></span>${members.length} عضو في تيمك</div></div>
       <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} تاسكات التيم${rev.length?` (${rev.length})`:''}</button>
         <button class="btn g" data-t="mem">${svg('users')} أعضاء تيمي</button></div>
@@ -1655,7 +1657,7 @@ function memberHome(){
   const series=activitySeries(14);
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
-      <div><h1>${greeting()}، ${esc(me.name.split(' ')[0])} <span aria-hidden="true">👋</span></h1>
+      <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
         <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${esc((me.teams||[]).join(' + ')||'بدون تيم')}<span class="dot"></span><span class="b ${w[0]}">${w[1]}</span></div></div>
       <div class="actions"><button class="btn gold" data-t="mine">${svg('mark')} تاسكاتي${openMine.length?` (${openMine.length})`:''}</button></div>
     </div>
