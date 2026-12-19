@@ -624,6 +624,87 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 .ch{display:none}.ch.open{display:table-row}
 .note{color:var(--muted);font-size:var(--fs-xs)}
 .hero .hstat{display:flex;gap:20px;margin-top:18px}
+
+/* ---------- 7. MEMBERS (stage 2) ---------- */
+.page-h .actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field-search{position:relative;flex:1 1 240px;min-width:170px}
+.field-search .fs-ico{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px;display:grid;place-items:center;pointer-events:none}
+.field-search .fs-ico svg{width:16px;height:16px}
+.field-search input{padding-inline-start:34px;min-height:40px}
+.tb-sel{flex:0 0 auto;width:auto;min-width:118px;min-height:40px}
+.tb-count{font-size:12px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
+.statstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.ss{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ss b{display:block;font-size:19px;font-weight:600;line-height:1.15}
+.ss span{font-size:11px;color:var(--muted)}
+.ss-ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface-3);color:var(--text-2);flex:0 0 auto}
+.ss-ico svg{width:16px;height:16px}
+.ss-ico.ok{background:var(--ok-bg);color:var(--ok)}
+.ss-ico.warn{background:var(--warn-bg);color:var(--warn)}
+.ss-ico.danger{background:var(--danger-bg);color:var(--danger)}
+.ss-ico.gold{background:var(--gold-bg);color:var(--gold-500)}
+.table-card{padding:6px 10px 4px}
+.mcell{display:flex;align-items:center;gap:10px}
+.mcell-t b{display:block;font-size:13.5px;font-weight:600}
+.mcell-sub{display:block;margin-top:3px}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--surface-3);color:var(--text-2);border:1px solid var(--line)}
+.pts{min-width:118px}
+.pts-top{display:flex;align-items:baseline;gap:6px}
+.pts-top b{font-size:14px}
+.pts .bar{margin-top:5px;height:5px}
+.row-actions{display:flex;gap:4px;justify-content:flex-end}
+.iconbtn.xs{width:30px;height:30px;border-radius:8px;background:transparent;border-color:transparent;color:var(--muted)}
+.iconbtn.xs:hover{background:var(--surface-3);color:var(--text);border-color:var(--line)}
+.iconbtn.xs svg{width:15px;height:15px}
+.iconbtn.xs.danger:hover{background:var(--danger-bg);color:var(--danger)}
+.mem-cards{display:none}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mcard-h{display:flex;align-items:center;gap:10px}
+.mcard-t{flex:1;min-width:0}
+.mcard-t b{display:block;font-size:14px;font-weight:600}
+.mcard-stats{display:flex;gap:16px;margin:12px 0 10px;align-items:center}
+.mcard-stats>div b{display:block;font-size:16px;font-family:var(--font-num);font-weight:600}
+.mcard-stats>div span{font-size:10.5px;color:var(--muted)}
+.mcard-role{margin-inline-start:auto}
+.mcard-f{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(4,8,16,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .18s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-card{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line-2);border-radius:18px;box-shadow:var(--sh-3);max-height:88vh;display:flex;flex-direction:column;animation:pop .2s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 12px}
+.modal-h h2{font-size:17px}
+.modal-b{padding:0 20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal-f{display:flex;gap:8px;padding:16px 20px 18px;justify-content:flex-start;flex-wrap:wrap}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-line{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.chips-in{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12.5px;color:var(--text-2);cursor:pointer;margin:0}
+.chk input{margin:0}
+.danger-box{border:1px solid rgba(255,107,107,.35);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+.btn.danger-solid{background:linear-gradient(180deg,#e5484d,#c62a2f);color:#fff;border-color:transparent}
+.btn.danger-solid:hover{background:linear-gradient(180deg,#f05055,#d13036)}
+.reveal{display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:14px;border:1px solid rgba(216,178,106,.45);background:linear-gradient(180deg,rgba(216,178,106,.14),rgba(216,178,106,.05));margin-bottom:14px;flex-wrap:wrap}
+.reveal .rc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;font-weight:700;letter-spacing:.1em;color:var(--gold-300);direction:ltr}
+.reveal .rt{flex:1;min-width:180px;font-size:13px;color:var(--text-2);line-height:1.6}
+.who-hero{display:flex;align-items:center;gap:14px;min-width:0}
+@media(max-width:1180px){.statstrip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:860px){
+  .statstrip{grid-template-columns:repeat(3,1fr)}
+  .tb-count{order:9;margin-inline-start:0;width:100%}
+  .modal{place-items:end center;padding:0}
+  .modal-card{max-width:none;border-radius:18px 18px 0 0;max-height:92vh;animation:sheet .24s var(--ease)}
+  @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+  .modal-f{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px){
+  .statstrip{grid-template-columns:1fr 1fr;gap:8px}
+  .ss{padding:10px}
+  .table-card{display:none}
+  .mem-cards{display:flex;flex-direction:column;gap:10px}
+  .two-col{grid-template-columns:1fr}
+  .mem-table{display:none}
+}
 </style>
 </head>
 <body>
@@ -673,7 +754,7 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 const SUPABASE_URL='https://kknjprizwdqarmjgybhw.supabase.co', SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrbmpwcml6d2RxYXJtamd5Ymh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1OTg5MzIsImV4cCI6MjExMzE3NDkzMn0.MrGUiq5vfzGwaedoVyRuNuQSS4timlRIL0sJr_BGxDc';
 // ============================================================================================================
 const TEAMS=['HR','CPT','PT','PRC','OLT','FU'];
-const EV=[['attend','حضور جلسة','C'],['absent','غياب بدون عذر','C'],['late','تأخير متكرر','C'],['minor','مخالفة سلوكية بسيطة','C'],['major','مخالفة كبيرة','C'],['submit','تسليم تاسك','A'],['ontime','تسليم في الميعاد (إضافي)','A'],['init','مبادرة أو مساعدة خاصة','A'],['event','تنظيم فعالية','A']];
+const EV=[['attend','حضور جلسة','C'],['absent','غياب بدون عذر','C'],['late','تأخير متكرر','C'],['minor','مخالفة سلوكية بسيطة','C'],['major','مخالفة كبيرة','C'],['submit','تسليم مهمة','A'],['ontime','تسليم في الميعاد (إضافي)','A'],['init','مبادرة أو مساعدة خاصة','A'],['event','تنظيم فعالية','A']];
 const TST={nostart:'لم يبدأ',prog:'جاري',review:'تحت المراجعة',done:'تم',blocked:'معطّل',cancel:'ملغي'},PRI={low:'منخفضة',med:'متوسطة',high:'عالية',urg:'عاجلة'};
 const STP={active:'نشط',suspended:'موقوف'};
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -701,9 +782,9 @@ const opt=(o,s)=>Object.entries(o).map(([k,x])=>`<option value="${esc(k)}"${k===
 const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
 const fmtCode=c=>String(c).replace(/(.{4})(?=.)/g,'$1-');
 const stBadge=p=>p.status==='active'?'':' <span class="b er">موقوف</span>';
-const tl=t=>esc(t||'بدون تيم');
+const tl=t=>esc(t||'بدون فريق');
 const filesHtml=t=>{const ps=(t&&t.file_paths)||[];return ps.map((p,i)=>{const base=String(p).split('/').pop()||'';const nmOnly=base.replace(/^\d+_/,'');const ok=/^[A-Za-z0-9][A-Za-z0-9._-]{2,}$/.test(nmOnly);const label=ok?nmOnly:`ملف ${i+1}`;return `<button class="btn g s" data-do="dl" data-path="${esc(p)}" title="${esc(base)}">📎 ${esc(label)}</button>`}).join(' ')};
-const tl2=p=>{const t=(p&&p.teams)||[];return t.length?t.map(x=>esc(x)).join(' + '):'بدون تيم'};
+const tl2=p=>{const t=(p&&p.teams)||[];return t.length?t.map(x=>esc(x)).join(' + '):'بدون فريق'};
 const myTeams=()=>(me&&me.teams)||[];
 
 const ERRBAR=(t)=>`<div class="errbar" role="alert"><span>${esc(t)}</span><button class="btn s" data-do="retry">إعادة المحاولة</button></div>`;
@@ -740,16 +821,11 @@ async function load(){
 
 function units(list){const out=[],by={};list.forEach(t=>{if(t.group_id){if(!by[t.group_id]){by[t.group_id]={gid:t.group_id,rows:[]};out.push(by[t.group_id])}by[t.group_id].rows.push(t)}else out.push({row:t})});return out}
 function gsum(u){const d=u.rows.filter(t=>['review','done'].includes(t.status)).length;return d+' من '+u.rows.length+' سلّموا'}
-function myTasksCard(){return `<div class="card"><h2>تاسكاتي</h2><div class="tw"><table><tr><th>التاسك</th><th>الديدلاين</th><th>الحالة</th><th>تسليم</th></tr>${myTaskRows()||'<tr><td colspan="4">'+EMPTY('مفيش تاسكات','التاسكات اللي بتتسند لك هتظهر هنا.')+'</td></tr>'}</table></div></div>`}
-function myTaskRows(){return ([].concat(tasks).filter(t=>t.assignee===me.id)).map(t=>`<tr><td data-l="التاسك"><b>${esc(t.title)}</b>${t.link?`<div class="note">${esc(t.link)}</div>`:''}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td><td>${filesHtml(t)}${['done','cancel'].includes(t.status)?'':`<div class="subform"><input id="l${t.id}" placeholder="لينك التسليم https://…"> <input id="n${t.id}" placeholder="ملاحظة (اختياري)"> <input id="f${t.id}" type="file" multiple> <button class="btn s" data-do="sub" data-id="${t.id}">${t.status==='review'?'تعديل التسليم':'تسليم'}</button></div>`}</td></tr>`).join('')}
+function myTasksCard(){return `<div class="card"><h2>مهامي</h2><div class="tw"><table><tr><th>المهمة</th><th>الديدلاين</th><th>الحالة</th><th>تسليم</th></tr>${myTaskRows()||'<tr><td colspan="4">'+EMPTY('مفيش مهام','المهام اللي بتتسند لك هتظهر هنا.')+'</td></tr>'}</table></div></div>`}
+function myTaskRows(){return ([].concat(tasks).filter(t=>t.assignee===me.id)).map(t=>`<tr><td data-l="المهمة"><b>${esc(t.title)}</b>${t.link?`<div class="note">${esc(t.link)}</div>`:''}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td><td>${filesHtml(t)}${['done','cancel'].includes(t.status)?'':`<div class="subform"><input id="l${t.id}" placeholder="لينك التسليم https://…"> <input id="n${t.id}" placeholder="ملاحظة (اختياري)"> <input id="f${t.id}" type="file" multiple> <button class="btn s" data-do="sub" data-id="${t.id}">${t.status==='review'?'تعديل التسليم':'تسليم'}</button></div>`}</td></tr>`).join('')}
 
 
-function memFilters(){
-  return `<div class="row"><div><label>الفريق</label><select data-f="team"><option value="">كل الفرق</option>${TEAMS.map(t=>`<option${mf.team===t?' selected':''}>${t}</option>`).join('')}</select></div>
-  <div><label>بحث بالاسم أو الرقم</label><input data-f="q" value="${esc(mf.q)}" placeholder="اكتب اسم أو رقم العضو" style="font-size:14px;letter-spacing:0;text-align:start;direction:rtl;padding:6px 8px"></div>
-  <div><label>الوضع</label><select data-f="st">${[['','كل الأوضاع'],['active','نشط'],['suspended','موقوف'],['ok','سليم'],['w1','إنذار أول'],['w2','إنذار ثانٍ'],['review','مراجعة العضوية']].map(([k,x])=>`<option value="${k}"${mf.st===k?' selected':''}>${x}</option>`).join('')}</select></div></div>`;
-}
-const cnt=()=>pts.filter(p=>p.counted!==false);
+
 function filtered(){
   return cnt().filter(p=>{
     if(mf.q){const q=mf.q.trim().toLowerCase();if(q&&!(p.name||'').toLowerCase().includes(q)&&!(p.member_no||'').toLowerCase().includes(q))return false}
@@ -759,33 +835,9 @@ function filtered(){
     return wst(p.commitment)[0]===mf.st;
   });
 }
-function editCard(){
-  const p=pts.find(x=>x.id===editId);if(!p)return '';
-  const self=p.id===me.id;
-  return `<div class="card"><h2>تعديل العضو ${esc(p.member_no)} — ${esc(p.name)}</h2><div class="row">
-  <div><label>التيمات (١ أو ٢)</label><div style="display:flex;gap:10px;flex-wrap:wrap">${TEAMS.map(t=>`<label style="display:flex;align-items:center;gap:4px;font-weight:400"><input type="checkbox" class="etm" value="${t}"${((p.teams||[]).includes(t))?' checked':''}> ${t}</label>`).join('')}</div></div>
-  <div><label>الدور</label><select id="er"${self?' disabled':''}><option value="member"${p.role==='member'?' selected':''}>عضو</option><option value="lead"${p.role==='lead'?' selected':''}>قائد تيم</option><option value="admin"${p.role==='admin'?' selected':''}>مسؤول</option></select></div>
-  <div><label>الحالة</label><select id="es"${self?' disabled':''}><option value="active"${p.status==='active'?' selected':''}>نشط</option><option value="suspended"${p.status==='suspended'?' selected':''}>موقوف</option></select></div>
-  <div><label>بيقيادة تيم (للقائد)</label><select id="elo"><option value=""${!p.lead_of?' selected':''}>—</option>${TEAMS.map(t=>`<option value="${t}"${p.lead_of===t?' selected':''}>${t}</option>`).join('')}</select></div>
-  <button class="btn" data-do="savemem">حفظ</button><button class="btn g" data-do="canceledit">إلغاء</button></div>
-  ${self?'<div class="note mt">مش مسموح تغيّر دورك أو حالتك انت نفسك — عشان محدش يقفل على نفسه.</div>':''}</div>`;
-}
-function memDetail(){
-  const p=pts.find(x=>x.id===mview);if(!p)return '';
-  const tot=p.commitment+p.achievement,w=wst(p.commitment),pc=Math.min(100,Math.round(tot/cfg.lead*100));
-  const er=mEv.map(e=>`<tr><td data-l="التاريخ">${esc(e.date)}</td><td data-l="الحدث">${esc(e.label)}</td><td data-l="النقاط"><span class="b ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span></td><td data-l="ملاحظة" class="note">${esc(e.note||'')}</td></tr>`).join('')||'<tr><td colspan="4">'+EMPTY('مفيش أحداث','مفيش أي حدث نقاط مسجل للعضو ده.')+'</td></tr>';
-  const tr=mTk.map(t=>`<tr><td data-l="التاسك"><b>${esc(t.title)}</b>${t.link?`<div class="note">${esc(t.link)}</div>`:''}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td></tr>`).join('')||'<tr><td colspan="3">'+EMPTY('مفيش تاسكات','مفيش تاسكات مسندة للعضو ده.')+'</td></tr>';
-  return `<div class="card"><button class="btn g s" data-do="closemem">← رجوع للأعضاء</button></div>
-  <div class="card"><h2>${esc(p.name)} <span class="b">${esc(p.member_no)}</span> <span class="b">${tl2(p)}</span> ${p.role==='admin'?'<span class="b">مسؤول</span>':p.role==='lead'?'<span class="b">قائد '+(p.lead_of?esc(p.lead_of):'تيم')+'</span>':'<span class="b">عضو</span>'} ${p.status==='active'?'<span class="b ok">نشط</span>':'<span class="b er">موقوف</span>'}</h2>
-  <div class="grid"><div class="stat"><b>${p.commitment}</b><span>نقاط الالتزام</span></div><div class="stat"><b>${p.achievement}</b><span>نقاط الإنجاز</span></div><div class="stat"><b>${tot}</b><span>الإجمالي</span></div><div class="stat"><b>${w[1]}</b><span>الوضع</span></div></div>
-  <div class="mt note">الطريق للقيادة: ${tot} من ${cfg.lead}</div><div class="bar"><i style="width:${pc}%"></i></div></div>
-  <div class="card"><h2>كل أحداثه (${mEv.length})</h2><div class="tw"><table><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr>${er}</table></div></div>
-  <div class="card"><h2>تاسكاته (${mTk.length})</h2><div class="tw"><table><tr><th>التاسك</th><th>الديدلاين</th><th>الحالة</th></tr>${tr}</table></div></div>`;
-}
-function delCard(){
-  const p=pts.find(x=>x.id===delId);if(!p)return '';
-  return `<div class="card" style="border-color:#b91c1c"><h2 style="color:#b91c1c">تأكيد حذف العضو</h2><div class="mt">هتحذف <b>${esc(p.name)}</b> (${esc(p.member_no)}) نهائيًا: حسابه وكوده وكل أحداثه ونقاطه. الخطوة دي مش بترجع.</div><div class="mt"><button class="btn" data-do="confirmdel" data-id="${p.id}" data-no="${esc(p.member_no)}" style="background:#b91c1c;border-color:#b91c1c">أيوه، احذف نهائي</button> <button class="btn g" data-do="canceldel">إلغاء</button></div></div>`;
-}
+
+
+
 const fmtDate=s=>s?new Date(s).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"short",timeStyle:"short"}):"";
 async function log(action,target,details){try{await sb.from("activity_log").insert({actor_id:me.id,action,target:target||null,details:details||null})}catch(e){}}
 const PKEY='dosera_pending:', AKEY='dosera_active:';
@@ -840,17 +892,17 @@ async function mustAffect(res,table,id,verb){
   return {ok:false,msg:await zeroRowMsg(table,id,verb)};
 }
 async function approveTask(t){
-  if(t.assignee===me.id)return{err:"مينفعش تعتمد تاسك بتاعك، خلي مسؤول تاني يعتمده."};
+  if(t.assignee===me.id)return{err:"مينفعش تعتمد مهمتك، خلي مسؤول تاني يعتمده."};
   const form='approve:'+t.id, payload={p_task:t.id};
   const p=pendStart(form,payload);
   const r=await sb.rpc('approve_task_atomic',{...payload,p_request:p.id});
   if(r.error){
     const m=String(r.error.message||'');
     if(/different payload|conflict/i.test(m))return{err:"المفتاح ده اتستخدم قبل كده لعملية تانية."};
-    if(/task not in review/i.test(m))return{err:"التاسك مش في حالة مراجعة."};
-    if(/task not found/i.test(m))return{err:"التاسك مش موجود، أو اتحذف قبل كده."};
-    if(/self approval/i.test(m))return{err:"مينفعش تعتمد تاسك بتاعك."};
-    if(/not allowed/i.test(m))return{err:"مش من حقك تعتمد التاسك ده."};
+    if(/task not in review/i.test(m))return{err:"المهمة مش في حالة مراجعة."};
+    if(/task not found/i.test(m))return{err:"المهمة مش موجود، أو اتحذف قبل كده."};
+    if(/self approval/i.test(m))return{err:"مينفعش تعتمد مهمتك."};
+    if(/not allowed/i.test(m))return{err:"مش من حقك تعتمد المهمة دي."};
     return{err:"فشل الاعتماد: "+m};
   }
   pendDone(form,p.id);
@@ -863,21 +915,9 @@ function logTable(rows){
 }
 
 function admLog(){
-  return `<div class="card"><h2>سجل العمليات (آخر ${logRows.length})</h2>${logTable(logRows)}<div class="note mt">بيتسجل: تسجيل النقاط، حذف حدث، اعتماد تاسك، إضافة/تعديل/حذف عضو، تغيير الإعدادات، توليد كود.</div></div>`;
+  return `<div class="card"><h2>سجل العمليات (آخر ${logRows.length})</h2>${logTable(logRows)}<div class="note mt">بيتسجل: تسجيل النقاط، حذف حدث، اعتماد مهمة، إضافة/تعديل/حذف عضو، تغيير الإعدادات، توليد كود.</div></div>`;
 }
-function admMem(){
-  if(mview)return memDetail();
-  const rev=tasks.filter(t=>t.status==='review').length;
-  const list=filtered();
-  const rows=list.map(p=>{const w=wst(p.commitment),t=p.commitment+p.achievement;
-    return `<tr><td data-l="الرقم">${esc(p.member_no)}</td><td data-l="الاسم"><b style="cursor:pointer;text-decoration:underline" data-do="openmem" data-id="${p.id}">${esc(p.name)}</b>${p.role==='admin'?' <span class="b">مسؤول</span>':p.role==='lead'?' <span class="b">قائد '+(p.lead_of?esc(p.lead_of):'تيم')+'</span>':''}${stBadge(p)}</td><td data-l="الفريق">${tl2(p)}</td><td data-l="الالتزام">${p.commitment}</td><td data-l="الإنجاز">${p.achievement}</td><td data-l="الإجمالي"><b>${t}</b></td><td data-l="الوضع"><span class="b ${w[0]}">${w[1]}</span> ${t>=cfg.lead?'<span class="b ok">👑</span>':''}</td><td data-l="إجراءات"><div class="acts"><button class="btn g s" data-do="editmem" data-id="${p.id}">تعديل</button> <button class="btn g s" data-do="resetcode" data-no="${esc(p.member_no)}">كود جديد</button>${p.id===me.id?'':` <button class="btn g s" data-do="delmem" data-id="${p.id}" style="color:#b91c1c;border-color:#b91c1c">حذف</button>`}</div></td></tr>`}).join('')||'<tr><td colspan="8">'+EMPTY('مفيش أعضاء مطابقين','جرّب تغيّر الفريق أو الوضع أو كلمة البحث.')+'</td></tr>';
-  return `<div class="card"><div class="grid">${[['الأعضاء',cnt().length],['إنذار أول',cnt().filter(p=>wst(p.commitment)[0]==='w1').length],['إنذار ثانٍ',cnt().filter(p=>wst(p.commitment)[0]==='w2').length],['مراجعة العضوية',pts.filter(p=>wst(p.commitment)[0]==='review').length],['مؤهلون للقيادة',pts.filter(p=>p.commitment+p.achievement>=cfg.lead).length],['تاسكات متأخرة',tasks.filter(late).length],['تاسكات مستنية مراجعة',rev]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="mt"><button class="btn" data-do="goreview">افتح التاسكات تحت المراجعة (${rev})</button></div></div>
-  ${delId?delCard():''}
-  ${editId?editCard():''}
-  <div class="card"><h2>إضافة عضو</h2><div class="row"><div><label>الاسم</label><input id="nn"></div><div><label>الفريق</label><select id="nt">${TEAMS.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>الدور</label><select id="nrl"><option value="member">عضو</option><option value="admin">مسؤول</option></select></div><button class="btn" data-do="newmember">إضافة وتوليد كود</button><button class="btn g" data-do="csv">تنزيل النقاط CSV</button></div><div class="note mt">الكود بيظهر مرة واحدة بعد الإضافة. ابعته للعضو بشكل خاص.</div></div>
-  <div class="card"><h2>الأعضاء (${list.length} من ${cnt().length})</h2>${memFilters()}<div class="tw"><table><tr><th>الرقم</th><th>الاسم</th><th>الفريق</th><th>التزام</th><th>إنجاز</th><th>إجمالي</th><th>الوضع</th><th></th></tr>${rows}</table></div><div class="note mt">اضغط على اسم العضو تشوف كل أحداثه وتاسكاته.</div></div>`;
-}
+
 function admAdd(){
   return`<div class="card"><h2>تسجيل نقاط</h2><div class="row"><div><label>العضو</label><select id="pm">${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><label>الحدث</label><select id="pe">${EV.map(e=>`<option value="${e[0]}">${e[1]} (${cfg.vals[e[0]]>0?'+':''}${cfg.vals[e[0]]})</option>`).join('')}</select></div><div><label>التاريخ</label><input id="pd" type="date" value="${today()}"></div><div><label>ملاحظة</label><input id="pn"></div><button class="btn" data-do="addp">تسجيل</button></div></div>
   <div class="card"><h2>آخر الأحداث</h2><div class="tw"><table><tr><th>التاريخ</th><th>العضو</th><th>الحدث</th><th>النقاط</th><th></th></tr>${evs.slice(0,30).map(e=>`<tr><td data-l="التاريخ">${esc(e.date)}</td><td data-l="العضو">${esc(nm(e.member_id))}</td><td data-l="الحدث">${esc(e.label)}</td><td data-l="النقاط">${e.pts>0?'+':''}${e.pts}</td><td><button class="btn g s" data-do="delev" data-id="${e.id}">حذف</button></td></tr>`).join('')}</table></div></div>`;
@@ -885,34 +925,27 @@ function admAdd(){
 function admTask(){
   const rev=tasks.filter(t=>t.status==='review').length;
   const list=tfilter==='review'?tasks.filter(t=>t.status==='review'):tasks;
-  const admRow=t=>`<tr><td data-l="التاسك"><b>${esc(t.title)}</b>${t.link?`<div class="note"><a href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a> ${esc(t.sub_note||'')}</div>`:''}${filesHtml(t)?`<div class="mt">${filesHtml(t)}</div>`:''}</td><td data-l="الفريق">${esc(t.team||'')}</td><td data-l="المسؤول">${esc(nm(t.assignee))}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td><td data-l="إجراءات">${t.assignee===me.id&&!['done','cancel'].includes(t.status)?`<div class="subform"><input id="l${t.id}" placeholder="لينك التسليم https://…"> <input id="n${t.id}" placeholder="ملاحظة (اختياري)"> <input id="f${t.id}" type="file" multiple> <button class="btn s" data-do="sub" data-id="${t.id}">${t.status==='review'?'تعديل التسليم':'تسليم'}</button></div>`:''}${t.status==='review'&&t.assignee!==me.id?`<button class="btn s" data-do="ok" data-id="${t.id}">اعتماد + نقاط</button> <button class="btn g s" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}${t.assignee===me.id&&t.status==='review'?'<div class="note">مينفعش تعتمد تاسك بتاعك — مستني مسؤول تاني يعتمده.</div>':''}<button class="btn g s" data-do="deltk" data-id="${t.id}">حذف</button></td></tr>`;
+  const admRow=t=>`<tr><td data-l="المهمة"><b>${esc(t.title)}</b>${t.link?`<div class="note"><a href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a> ${esc(t.sub_note||'')}</div>`:''}${filesHtml(t)?`<div class="mt">${filesHtml(t)}</div>`:''}</td><td data-l="الفريق">${esc(t.team||'')}</td><td data-l="المسؤول">${esc(nm(t.assignee))}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td><td data-l="إجراءات">${t.assignee===me.id&&!['done','cancel'].includes(t.status)?`<div class="subform"><input id="l${t.id}" placeholder="لينك التسليم https://…"> <input id="n${t.id}" placeholder="ملاحظة (اختياري)"> <input id="f${t.id}" type="file" multiple> <button class="btn s" data-do="sub" data-id="${t.id}">${t.status==='review'?'تعديل التسليم':'تسليم'}</button></div>`:''}${t.status==='review'&&t.assignee!==me.id?`<button class="btn s" data-do="ok" data-id="${t.id}">اعتماد + نقاط</button> <button class="btn g s" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}${t.assignee===me.id&&t.status==='review'?'<div class="note">مينفعش تعتمد مهمتك — لازم مسؤول تاني يعتمدها يعتمده.</div>':''}<button class="btn g s" data-do="deltk" data-id="${t.id}">حذف</button></td></tr>`;
   const rows=units(list).map(u=>{
     if(!u.gid)return admRow(u.row);
-    const head=`<tr><td data-l="التاسك"><b>${esc(u.rows[0].title)}</b> <span class="b">جماعي</span><div class="note">${gsum(u)}</div></td><td>${esc(u.rows[0].team||'')}</td><td data-l="المسؤول" class="note">كل التيم (${u.rows.length})</td><td data-l="الديدلاين">${esc(u.rows[0].due||'')}</td><td data-l="الحالة">—</td><td><button class="btn g s" data-do="tg" data-g="${u.gid}">فتح/قفل</button>${u.rows.some(t=>t.status==='review')?` <button class="btn s" data-do="okg" data-g="${u.gid}">اعتماد كل اللي سلّم</button>`:''}</td></tr>`;
+    const head=`<tr><td data-l="المهمة"><b>${esc(u.rows[0].title)}</b> <span class="b">جماعي</span><div class="note">${gsum(u)}</div></td><td>${esc(u.rows[0].team||'')}</td><td data-l="المسؤول" class="note">كل الفريق (${u.rows.length})</td><td data-l="الديدلاين">${esc(u.rows[0].due||'')}</td><td data-l="الحالة">—</td><td><button class="btn g s" data-do="tg" data-g="${u.gid}">فتح/قفل</button>${u.rows.some(t=>t.status==='review')?` <button class="btn s" data-do="okg" data-g="${u.gid}">اعتماد كل اللي سلّم</button>`:''}</td></tr>`;
     return head+u.rows.map(t=>admRow(t).replace('<tr>','<tr class="ch g-'+u.gid+'">')).join('');
   }).join('');
-  return`<div class="card"><h2>تاسك جديد</h2><div class="row"><div><label>العنوان</label><input id="tt"></div><div id="tgt"><label>الفريق</label><select id="tm">${TEAMS.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label>المستهدف</label><select id="tg"><option value="all" selected>كل التيمات</option><option value="team">تيم معين</option><option value="one">عضو معين</option></select></div><div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div><div><label>الديدلاين</label><input id="td" type="date"></div><button class="btn" data-do="addt">إضافة</button></div></div>
-  <div class="card"><div class="row"><button class="btn ${tfilter==='all'?'':'g'}" data-do="tf_all">كل التاسكات (${tasks.length})</button><button class="btn ${tfilter==='review'?'':'g'}" data-do="tf_rev">تحت المراجعة (${rev})</button></div></div>
-  <div class="card"><div class="tw"><table><tr><th>التاسك</th><th>الفريق</th><th>المسؤول</th><th>الديدلاين</th><th>الحالة</th><th></th></tr>${rows||'<tr><td colspan="6">'+EMPTY('مفيش تاسكات في الفلتر ده','غيّر الفلتر أو ضيف تاسك جديد من الفورم فوق.')+'</td></tr>'}</table></div></div>`;
+  return`<div class="card"><h2>مهمة جديدة</h2><div class="row"><div><label>العنوان</label><input id="tt"></div><div id="tgt"><label>الفريق</label><select id="tm">${TEAMS.map(t=>`<option>${t}</option>`).join('')}</select></div><div><label>المستهدف</label><select id="tg"><option value="all" selected>كل الفرق</option><option value="team">فريق معين</option><option value="one">عضو معين</option></select></div><div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div><div><label>الديدلاين</label><input id="td" type="date"></div><button class="btn" data-do="addt">إضافة</button></div></div>
+  <div class="card"><div class="row"><button class="btn ${tfilter==='all'?'':'g'}" data-do="tf_all">كل المهام (${tasks.length})</button><button class="btn ${tfilter==='review'?'':'g'}" data-do="tf_rev">تحت المراجعة (${rev})</button></div></div>
+  <div class="card"><div class="tw"><table><tr><th>المهمة</th><th>الفريق</th><th>المسؤول</th><th>الديدلاين</th><th>الحالة</th><th></th></tr>${rows||'<tr><td colspan="6">'+EMPTY('مفيش مهام في الفلتر ده','غيّر الفلتر أو ضيف مهمة جديدة من الفورم فوق.')+'</td></tr>'}</table></div></div>`;
 }
-function leadMem(){
-  if(mview)return memDetail();
-  const list=cnt();
-  const rows=list.map(p=>{const w=wst(p.commitment),t=p.commitment+p.achievement;
-    return `<tr><td data-l="الرقم">${esc(p.member_no)}</td><td data-l="الاسم"><b style="cursor:pointer;text-decoration:underline" data-do="openmem" data-id="${p.id}">${esc(p.name)}</b>${p.role==='lead'?' <span class="b">قائد '+(p.lead_of?esc(p.lead_of):'تيم')+'</span>':''}${stBadge(p)}</td><td data-l="الالتزام">${p.commitment}</td><td data-l="الإنجاز">${p.achievement}</td><td data-l="الإجمالي"><b>${t}</b></td><td data-l="الوضع"><span class="b ${w[0]}">${w[1]}</span></td></tr>`}).join('')||'<tr><td colspan="6">'+EMPTY('مفيش أعضاء في تيمك','لسه محدش اتضاف للتيم ده.')+'</td></tr>';
-  return `<div class="card"><h2>أعضاء تيمي — ${esc(me.lead_of||'بدون تيم')}</h2><div class="grid">${[['الأعضاء',list.length],['إنذار أول',list.filter(p=>wst(p.commitment)[0]==='w1').length],['إنذار ثانٍ',list.filter(p=>wst(p.commitment)[0]==='w2').length],['مراجعة العضوية',list.filter(p=>wst(p.commitment)[0]==='review').length]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div></div>
-  <div class="card"><div class="tw"><table><tr><th>الرقم</th><th>الاسم</th><th>التزام</th><th>إنجاز</th><th>إجمالي</th><th>الوضع</th></tr>${rows}</table></div><div class="note mt">بتشوف أعضاء تيمك بس. اضغط على الاسم تشوف أحداثه وتاسكاته.</div></div>`;
-}
+
 function leadTask(){
   const rev=tasks.filter(t=>t.status==='review').length;
-  const leadRow=t=>`<tr><td data-l="التاسك"><b>${esc(t.title)}</b>${t.link?`<div class="note"><a href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a> ${esc(t.sub_note||'')}</div>`:''}${filesHtml(t)?`<div class="mt">${filesHtml(t)}</div>`:''}</td><td data-l="المسؤول">${esc(nm(t.assignee))}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td></tr>`;
+  const leadRow=t=>`<tr><td data-l="المهمة"><b>${esc(t.title)}</b>${t.link?`<div class="note"><a href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a> ${esc(t.sub_note||'')}</div>`:''}${filesHtml(t)?`<div class="mt">${filesHtml(t)}</div>`:''}</td><td data-l="المسؤول">${esc(nm(t.assignee))}</td><td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td><td data-l="الحالة"><span class="b">${TST[t.status]}</span></td></tr>`;
   const rows=units(tasks).map(u=>{
     if(!u.gid)return leadRow(u.row);
-    const head=`<tr><td data-l="التاسك"><b>${esc(u.rows[0].title)}</b> <span class="b">جماعي</span><div class="note">${gsum(u)}</div></td><td data-l="المسؤول" class="note">كل التيم (${u.rows.length})</td><td data-l="الديدلاين">${esc(u.rows[0].due||'')}</td><td data-l="الحالة">—</td><td><button class="btn g s" data-do="tg" data-g="${u.gid}">فتح/قفل</button></td></tr>`;
+    const head=`<tr><td data-l="المهمة"><b>${esc(u.rows[0].title)}</b> <span class="b">جماعي</span><div class="note">${gsum(u)}</div></td><td data-l="المسؤول" class="note">كل الفريق (${u.rows.length})</td><td data-l="الديدلاين">${esc(u.rows[0].due||'')}</td><td data-l="الحالة">—</td><td><button class="btn g s" data-do="tg" data-g="${u.gid}">فتح/قفل</button></td></tr>`;
     return head+u.rows.map(t=>leadRow(t).replace('<tr>','<tr class="ch g-'+u.gid+'">')).join('');
-  }).join('')||'<tr><td colspan="4">'+EMPTY('مفيش تاسكات لتيمك','أول تاسك تضيفه لتيمك هيظهر هنا.')+'</td></tr>';
-  return `<div class="card"><h2>تاسك جديد لتيم ${esc(me.lead_of||'بدون تيم')}</h2><div class="row"><div><label>العنوان</label><input id="tt"></div><div id="tgt"><label>الفريق</label><select id="tm"${me.lead_of?' disabled':''}>${me.lead_of?`<option value="${me.lead_of}">${me.lead_of}</option>`:'<option value="">بدون تيم</option>'}</select></div><div><label>المستهدف</label><select id="tg"><option value="all" selected>كل التيمات</option><option value="team">تيم معين</option><option value="one">عضو معين</option></select></div><div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div><div><label>الديدلاين</label><input id="td" type="date"></div><button class="btn" data-do="addt">إضافة</button></div><div class="note mt">القائد بيضيف تاسكات لتيمه بس. اعتماد التاسكات وتسجيل النقاط للأدمن.</div></div>
-  <div class="card"><h2>تاسكات تيم ${esc(me.lead_of||'')} (${tasks.length}) — ${rev} تحت المراجعة</h2><div class="tw"><table><tr><th>التاسك</th><th>المسؤول</th><th>الديدلاين</th><th>الحالة</th><th></th></tr>${rows}</table></div></div>`;
+  }).join('')||'<tr><td colspan="4">'+EMPTY('مفيش مهام لفريقك','أول مهمة تضيفها لفريقك هتظهر هنا.')+'</td></tr>';
+  return `<div class="card"><h2>مهمة جديدة لفريق ${esc(me.lead_of||'بدون فريق')}</h2><div class="row"><div><label>العنوان</label><input id="tt"></div><div id="tgt"><label>الفريق</label><select id="tm"${me.lead_of?' disabled':''}>${me.lead_of?`<option value="${me.lead_of}">${me.lead_of}</option>`:'<option value="">بدون فريق</option>'}</select></div><div><label>المستهدف</label><select id="tg"><option value="all" selected>كل الفرق</option><option value="team">فريق معين</option><option value="one">عضو معين</option></select></div><div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div><div><label>الديدلاين</label><input id="td" type="date"></div><button class="btn" data-do="addt">إضافة</button></div><div class="note mt">القائد بيضيف مهام لفريقه بس. اعتماد المهام وتسجيل النقاط للأدمن.</div></div>
+  <div class="card"><h2>مهام فريق ${esc(me.lead_of||'')} (${tasks.length}) — ${rev} تحت المراجعة</h2><div class="tw"><table><tr><th>المهمة</th><th>المسؤول</th><th>الديدلاين</th><th>الحالة</th><th></th></tr>${rows}</table></div></div>`;
 }
 function admSet(){
   const f=[['start','نقاط البداية'],['w1','حد إنذار أول'],['w2','حد إنذار ثانٍ'],['rev','حد المراجعة'],['lead','حد القيادة'],['cap','سقف الالتزام (0 = بدون سقف)']];
@@ -930,7 +963,7 @@ const ATT=[['present','حضر'],['excused','غياب بعذر'],['absent','غي�
 function dlCSV(){
   const lines=[['member_no','name','teams','role','lead_of','status','commitment','achievement','total','warning'].join(',')];
   cnt().forEach(p=>{const w=wst(p.commitment),t=p.commitment+p.achievement;
-    lines.push([p.member_no,p.name,((p.teams||[]).join(' + ')||'بدون تيم'),p.role,p.lead_of||'',p.status,p.commitment,p.achievement,t,w[1]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(','));});
+    lines.push([p.member_no,p.name,((p.teams||[]).join(' + ')||'بدون فريق'),p.role,p.lead_of||'',p.status,p.commitment,p.achievement,t,w[1]].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(','));});
   const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dosera-points-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();
   banner='تم تنزيل ملف CSV.';show();
@@ -949,13 +982,13 @@ const acts={
   delev:async b=>{const r=await sb.from('events').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'events',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف حدث',b.dataset.id,{event:b.dataset.id});banner='تم حذف الحدث.';msg='';await load();show()},
   addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}const mode=v('tg')||'all';const picked=pts.find(p=>p.id===v('tw'));const team=(mode==='one')?(((picked&&picked.teams)||[])[0]||null):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
   tg:b=>{document.querySelectorAll('.ch.g-'+b.dataset.g).forEach(r=>r.classList.toggle('open'))},
-  deltk:async b=>{const r=await sb.from('tasks').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف تاسك',b.dataset.id,{task:b.dataset.id});banner='اتحذف التاسك.';msg='';await load();show()},
-  back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت التاسك للتعديل.';msg='';await load();show()},
+  deltk:async b=>{const r=await sb.from('tasks').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف مهمة',b.dataset.id,{task:b.dataset.id});banner='اتحذف المهمة.';msg='';await load();show()},
+  back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت المهمة للتعديل.';msg='';await load();show()},
   sub:async b=>{
     const id=b.dataset.id;
     const inp=document.getElementById('f'+id);
     const files=inp&&inp.files?[...inp.files]:[];
-    if(files.length>3){msg='أقصى عدد ملفات للتاسك 3.';return show()}
+    if(files.length>3){msg='أقصى عدد ملفات للمهمة 3.';return show()}
     const big=files.find(f=>f.size>10*1024*1024);
     if(big){msg='الملف "'+big.name+'" أكبر من 10 ميجا.';return show()}
     const link=v('l'+id)||'';
@@ -973,19 +1006,19 @@ const acts={
     const all=[...new Set([...existing,...paths])].slice(0,3);
     const r=await sb.rpc('submit_task',{p_id:id,p_link:link,p_note:v('n'+id)||'',p_files:all});
     if(r.error){msg='فشل التسليم: '+r.error.message;return show()}
-    msg='';banner='اتسلم التاسك.';await load();show();
+    msg='';banner='اتسلم المهمة.';await load();show();
   },
   dl:async b=>{
     const r=await sb.storage.from('submissions').createSignedUrl(b.dataset.path,3600);
     if(r.error){msg='فشل فتح الملف: '+r.error.message;return show()}
     window.open(r.data.signedUrl,'_blank');
   },
-  ok:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);if(!t){msg='التاسك مش موجود، أو اتحذف قبل كده. حدّث الصفحة وجرّب تاني.';return show()}
+  ok:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);if(!t){msg='المهمة مش موجود، أو اتحذف قبل كده. حدّث الصفحة وجرّب تاني.';return show()}
     const r=await approveTask(t);
     if(r.err){msg=r.err;await load();return show()}
-    await log('اعتماد تاسك',t.title,{task:t.id,assignee:t.assignee});
+    await log('اعتماد مهمة',t.title,{task:t.id,assignee:t.assignee});
     msg='';
-    banner=r.already?'التاسك كان معتمد قبل كده، مفيش نقاط جديدة.':('تم اعتماد التاسك واتحسبت نقاطه ('+(r.rows||0)+' صف).');
+    banner=r.already?'المهمة كان معتمد قبل كده، مفيش نقاط جديدة.':('تم اعتماد المهمة واتحسبت نقاطها ('+(r.rows||0)+' صف).');
     await load();show()},
   okg:async b=>{const g=b.dataset.g;
     const rows=tasks.filter(t=>t.group_id===g&&t.status==='review');
@@ -1049,7 +1082,7 @@ const acts={
   savemem:async()=>{
     const p=pts.find(x=>x.id===editId); if(!p){editId=null;return show()}
     const teams=[...document.querySelectorAll('.etm:checked')].map(x=>x.value);
-    if(teams.length>2){msg='أقصى عدد تيمات للعضو اتنين.';return show()}
+    if(teams.length>2){msg='أقصى عدد فرق للعضو اتنين.';return show()}
     const role=v('er')||p.role, st=v('es')||p.status, leadOf=v('elo')||null;
     if(p.id===me.id&&(role!==p.role||st!==p.status)){msg='مش مسموح تغيّر دورك أو حالتك انت نفسك.';return show()}
     const r=await sb.from('profiles').update({teams,team:teams[0]||null,role,lead_of:leadOf,status:st}).eq('id',p.id).select('id');
@@ -1148,23 +1181,23 @@ function toggleLang(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem(LANG_K
 /* ---------------- i18n ---------------- */
 const DICT={
   'الرئيسية':'Dashboard','الأعضاء':'Members','حضور جلسة':'Attendance','تسجيل نقاط':'Log points',
-  'تاسكاتي':'My tasks','التاسكات':'Tasks','السجل':'Activity log','الإعدادات':'Settings',
-  'أعضاء تيمي':'My team','تاسكات التيم':'Team tasks','لوحة التحكم':'Dashboard',
+  'مهامي':'My tasks','المهام':'Tasks','السجل':'Activity log','الإعدادات':'Settings',
+  'أعضاء فريقي':'My team','مهام الفريق':'Team tasks','لوحة التحكم':'Dashboard',
   'القائمة':'Menu','خروج':'Sign out','وضع معاينة':'Preview mode',
   'الأعضاء النشطون':'Active members','تحت المراجعة':'Awaiting review','إنذارات':'Warnings',
-  'تاسكات متأخرة':'Overdue tasks','نشاط النقاط':'Points activity','توزيع الأعضاء':'Member status',
+  'مهام متأخرة':'Overdue tasks','نشاط النقاط':'Points activity','توزيع الأعضاء':'Member status',
   'محتاجين متابعة':'Needs attention','آخر العمليات':'Recent activity','أفضل الأعضاء':'Top members',
-  'التاسكات حسب الحالة':'Tasks by status','تسليمات مستنية قرار':'submissions awaiting a decision',
+  'المهام حسب الحالة':'Tasks by status','تسليمات مستنية قرار':'submissions awaiting a decision',
   'سليم':'Healthy','إنذار أول':'First warning','إنذار ثانٍ':'Second warning','مراجعة العضوية':'Membership review',
   'نشط':'Active','موقوف':'Suspended','مسؤول':'Admin','عضو':'Member','قائد':'Lead',
   'لم يبدأ':'Not started','جاري':'In progress','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled',
   'عاجلة':'Urgent','عالية':'High','متوسطة':'Medium','منخفضة':'Low',
-  'التاريخ':'Date','الحدث':'Event','النقاط':'Points','ملاحظة':'Note','التاسك':'Task','الديدلاين':'Due',
+  'التاريخ':'Date','الحدث':'Event','النقاط':'Points','ملاحظة':'Note','المهمة':'Task','الديدلاين':'Due',
   'الحالة':'Status','المسؤول':'Assignee','الفريق':'Team','الرقم':'ID','الاسم':'Name','الإجمالي':'Total',
   'التزام':'Commitment','إنجاز':'Achievement','الوضع':'Status','إجراءات':'Actions','الوقت':'Time',
   'العملية':'Action','التفاصيل':'Details','بواسطة':'By','العضو':'Member','حفظ':'Save','إلغاء':'Cancel',
   'تعديل':'Edit','حذف':'Delete','دخول':'Sign in','بحث':'Search','حساب':'Account',
-  'من':'of','تاسك':'task','تاسكات':'tasks','عضو':'member','أعضاء':'members','يوم':'days',
+  'من':'of','مهمة':'task','مهام':'tasks','عضو':'member','أعضاء':'members','يوم':'days',
   'مراجعة التسليمات':'Review submissions','تسجيل الحضور':'Take attendance','افتح':'Open',
   'الطريق للقيادة':'Path to lead','نقاط الالتزام':'Commitment points','نقاط الإنجاز':'Achievement points',
   'آخر ١٤ يوم':'Last 14 days','نظرة سريعة':'Overview','لوحة إدارة':'Admin dashboard'
@@ -1172,7 +1205,7 @@ const DICT={
 
 Object.assign(DICT,{
   'تسليم مستني قرار':'submission awaiting review','مؤهل للقيادة':'lead-ready','عضو نشط':'active members',
-  'تاسك مفتوح':'open tasks','وضع سليم':'healthy','لوحة إدارة DOSERA':'DOSERA admin',
+  'مهمة مفتوحة':'open tasks','وضع سليم':'healthy','لوحة إدارة DOSERA':'DOSERA admin',
   'نظرة سريعة على الفريق والنقاط':'A quick view of the team and points',
   'كل الحسابات، الفرق، والنقاط':'Accounts, teams and points',
   'أقل الأعضاء في نقاط الالتزام':'Lowest commitment scores',
@@ -1181,14 +1214,14 @@ Object.assign(DICT,{
   'مجموع النقاط المسجلة يوميًا':'Points recorded per day','كله سليم':'All clear',
   'مفيش عضو محتاج متابعة دلوقتي.':'No member needs attention right now.',
   'مفيش عمليات':'No activity yet','أي عملية إدارية هتتسجل هنا.':'Administrative actions will appear here.',
-  'افتح التاسكات':'Open tasks','كل الأعضاء':'All members','افتح':'Open',
+  'افتح المهام':'Open tasks','كل الأعضاء':'All members','افتح':'Open',
   'الطريق للقيادة':'Path to lead','نشاطي':'My activity','سجل نقاطي':'My points log',
-  'أعضاء تيمي':'My team members','تاسكات التيم':'Team tasks','تاسكاتي':'My tasks',
-  'قائد فريق':'Team lead','عضو في تيمك':'members in your team','إجمالي النقاط':'Total points',
+  'أعضاء فريقي':'My team members','مهام الفريق':'Team tasks','مهامي':'My tasks',
+  'قائد فريق':'Team lead','عضو في فريقك':'members in your team','إجمالي النقاط':'Total points',
   'التزام':'Commitment','إنجاز':'Achievement','مكتمل':'complete','نقطة متبقية':'points to go',
   'آخر ١٤ يوم':'Last 14 days','آخر ١٤ يوم — مجموع النقاط المسجلة يوميًا':'Last 14 days — points recorded per day',
   'آخر ١٤ يوم — نشاط فريقك':'Last 14 days — your team activity','حدث':'events',
-  'قائد':'Lead','بدون تيم':'No team','حفظ':'Save','إلغاء':'Cancel',
+  'قائد':'Lead','بدون فريق':'No team','حفظ':'Save','إلغاء':'Cancel',
   'إضافة عضو':'Add member','إضافة وتوليد كود':'Add and generate code','تنزيل النقاط CSV':'Download points CSV',
   'توليد كود':'New code','مراجعة التسليمات':'Review submissions',
   'تسجيل الحضور':'Take attendance','وضع معاينة':'Preview mode','تبديل الوضع':'Toggle theme'
@@ -1197,17 +1230,17 @@ Object.assign(DICT,{
 const PATTERNS=[
   [/^(\d+) من (\d+)$/, (m,a,b)=>`${a} of ${b}`],
   [/^(\d+) عضو$/, (m,a)=>`${a} members`],
-  [/^من (\d+) تاسك$/, (m,a)=>`of ${a} tasks`],
-  [/^كل التيم \((\d+)\)$/, (m,a)=>`Whole team (${a})`],
+  [/^من (\d+) مهمة$/, (m,a)=>`of ${a} tasks`],
+  [/^كل الفريق \((\d+)\)$/, (m,a)=>`Whole team (${a})`],
   [/^سليم · (\d+)$/, (m,a)=>`Healthy · ${a}`],
   [/^إنذار أول · (\d+)$/, (m,a)=>`First warning · ${a}`],
   [/^إنذار ثانٍ · (\d+)$/, (m,a)=>`Second warning · ${a}`],
   [/^مراجعة · (\d+)$/, (m,a)=>`Review · ${a}`],
   [/^أول (\d+) · ثاني (\d+) · مراجعة (\d+)$/, (m,a,b,c)=>`First ${a} · Second ${b} · Review ${c}`],
-  [/^من (\d+) تاسك مفتوح$/, (m,a)=>`of ${a} open tasks`],
-  [/^من (\d+) تاسك$/, (m,a)=>`of ${a} tasks`],
+  [/^من (\d+) مهمة مفتوحة$/, (m,a)=>`of ${a} open tasks`],
+  [/^من (\d+) مهمة$/, (m,a)=>`of ${a} tasks`],
   [/^(\d+) عضو في (\d+) فرق$/, (m,a,b)=>`${a} members in ${b} teams`],
-  [/^(\d+) عضو في تيمك$/, (m,a)=>`${a} members in your team`],
+  [/^(\d+) عضو في فريقك$/, (m,a)=>`${a} members in your team`],
   [/^(\d+) نقطة التزام$/, (m,a)=>`${a} commitment pts`],
   [/^(\d+) موقوف$/, (m,a)=>`${a} suspended`],
   [/^(\d+) من (\d+) نقطة$/, (m,a,b)=>`${a} of ${b} points`],
@@ -1270,7 +1303,7 @@ function demoData(role){
     commitment:n[3],achievement:n[4],counted:true}));
   const cfg={start:12,w1:10,w2:6,rev:3,lead:24,cap:0,
     vals:{attend:1,absent:-1,late:-1,minor:-1,major:-3,submit:2,ontime:1,init:2,event:3}};
-  const LAB=['حضور جلسة','تسليم تاسك','تأخير متكرر','مبادرة أو مساعدة خاصة','غياب بدون عذر','تنظيم فعالية','تسليم في الميعاد (إضافي)'];
+  const LAB=['حضور جلسة','تسليم مهمة','تأخير متكرر','مبادرة أو مساعدة خاصة','غياب بدون عذر','تنظيم فعالية','تسليم في الميعاد (إضافي)'];
   const evs=[];let seed=7;
   const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
   for(let d=13;d>=0;d--){
@@ -1285,7 +1318,7 @@ function demoData(role){
     }
   }
   const TSTX=['prog','review','done','blocked','nostart'];
-  const tasks=[];const titles=['تجهيز محتوى الأسبوع الرابع','تقرير حضور شهر ديسمبر','تصميم بوست الحملة','مراجعة ملف الأعضاء الجدد','تنسيق فعالية اليوم المفتوح','تحديث بيانات التيمات'];
+  const tasks=[];const titles=['تجهيز محتوى الأسبوع الرابع','تقرير حضور شهر ديسمبر','تصميم بوست الحملة','مراجعة ملف الأعضاء الجدد','تنسيق فعالية اليوم المفتوح','تحديث بيانات الفرق'];
   for(let i=0;i<14;i++){
     const p=pts[Math.floor(rnd()*pts.length)];
     const st=TSTX[Math.floor(rnd()*TSTX.length)];
@@ -1294,7 +1327,7 @@ function demoData(role){
       due:due.toLocaleDateString('en-CA'),status:st,group_id:i<4?'g1':null,file_paths:[],link:''});
   }
   const logRows=[
-    {id:'l1',action:'اعتماد تاسك',target:'تصميم بوست الحملة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*2).toISOString()},
+    {id:'l1',action:'اعتماد مهمة',target:'تصميم بوست الحملة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*2).toISOString()},
     {id:'l2',action:'تسجيل نقاط',target:'مريم حسن — حضور جلسة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*5).toISOString()},
     {id:'l3',action:'إضافة عضو',target:'سارة عمرو (M020)',actor_id:'demo0',created_at:new Date(Date.now()-36e5*26).toISOString()},
     {id:'l4',action:'اعتماد جماعي',target:'تجهيز محتوى الأسبوع الرابع',actor_id:'demo0',created_at:new Date(Date.now()-36e5*30).toISOString()},
@@ -1323,21 +1356,36 @@ function demoData(role){
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
   admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','حضور جلسة','cal'],['add','تسجيل نقاط','plus'],
-         ['mine','تاسكاتي','mark'],['tsk','التاسكات','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
-  lead:[['home','الرئيسية','home'],['mine','تاسكاتي','mark'],['mem','أعضاء تيمي','users'],['tsk','تاسكات التيم','tasks']],
-  member:[['home','الرئيسية','home'],['mine','تاسكاتي','mark']]
+         ['mine','مهامي','mark'],['tsk','المهام','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
+  lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
+  member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
 };
 const PAGE_META={
   home:['لوحة التحكم','نظرة سريعة على الفريق والنقاط'],
   mem:['الأعضاء','كل الحسابات، الفرق، والنقاط'],
   att:['حضور جلسة','تسجيل حضور الجلسة لكل الأعضاء'],
   add:['تسجيل نقاط','إضافة حدث نقاط لعضو'],
-  mine:['تاسكاتي','التاسكات المسندة إليك'],
-  tsk:['التاسكات','إنشاء ومتابعة واعتماد التسليمات'],
+  mine:['مهامي','المهام المسندة إليك'],
+  tsk:['المهام','إنشاء ومتابعة واعتماد التسليمات'],
   log:['السجل','كل العمليات الإدارية'],
   set:['الإعدادات','حدود الإنذار وقيم الأحداث']
 };
 
+let REVEAL=null;
+function grabReveal(){
+  if(!banner)return;
+  const m=String(banner).match(/[A-Z0-9]{4}(?:-[A-Z0-9]{4}){2}/);
+  if(m){REVEAL={text:banner,code:m[0]};banner=''}
+}
+function revealHtml(){
+  if(!REVEAL)return '';
+  const r=REVEAL;
+  return `<div class="reveal fade-up"><span class="avatar gold">${svg('shield')}</span>
+    <div class="rt">${esc(r.text)}</div>
+    <span class="rc">${esc(r.code)}</span>
+    <button class="btn s gold" data-copy="${esc(r.code)}">${svg('copy')} نسخ</button>
+    <button class="iconbtn" data-reveal-x aria-label="إغلاق">${svg('x')}</button></div>`;
+}
 function skel(){
   const kpi=Array.from({length:4}).map(()=>'<div class="sk sk-stat"></div>').join('');
   return `<div class="dash">
@@ -1390,7 +1438,7 @@ function show(){
   $('ptitle').textContent=meta[0];$('psub').textContent=meta[1];
   const ini=(me.name||'?').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase();
   const roleBadge=isAdmin()?'<span class="ro">مسؤول</span>':isLead()?`<span class="ro">قائد ${esc(me.lead_of||'')}</span>`:'';
-  $('who').innerHTML=`<span class="avatar sm">${esc(ini)}</span><span style="min-width:0"><span class="wn">${esc(me.name)}${roleBadge}</span><span class="wt">${esc((me.teams||[]).join(' + ')||'بدون تيم')}</span></span>`;
+  $('who').innerHTML=`<span class="avatar sm">${esc(ini)}</span><span style="min-width:0"><span class="wn">${esc(me.name)}${roleBadge}</span><span class="wt">${esc((me.teams||[]).join(' + ')||'بدون فريق')}</span></span>`;
   $('who').hidden=false;$('who').title=me.name;
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
@@ -1399,7 +1447,8 @@ function show(){
     :role==='lead'?{home:leadHome,mine:myTasksCard,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
-  A.innerHTML=(pendingBar?pendingBar():'')+(errHtml||'')+(msg?`<div class="card" style="border-color:rgba(255,107,107,.3);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px">${esc(msg)}</div>`:'')+(views[tab]?views[tab]():'');
+  grabReveal();
+  A.innerHTML=(pendingBar?pendingBar():'')+revealHtml()+(errHtml||'')+(msg?`<div class="card" style="border-color:rgba(255,107,107,.3);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px">${esc(msg)}</div>`:'')+(views[tab]?views[tab]():'');
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
@@ -1409,6 +1458,13 @@ function show(){
   });
   A.querySelectorAll('[data-f]').forEach(s=>{s.onchange=()=>{mf[s.dataset.f]=s.value;show()}});
   const tgSel=$('tg');if(tgSel){const sync=()=>{const a=$('tgt'),b=$('tgm');if(a)a.style.display=tgSel.value==='team'?'':'none';if(b)b.style.display=tgSel.value==='one'?'':'none'};tgSel.onchange=sync;sync()}
+  if(typeof wireMembers==='function')wireMembers();
+  A.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.copy;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('اتنسخ الكود.','ok'),()=>toast(v,'info'));
+    else toast(v,'info');
+  });
+  A.querySelectorAll('[data-reveal-x]').forEach(b=>b.onclick=()=>{REVEAL=null;b.closest('.reveal').remove()});
   translateDom(document.body);
 }
 
@@ -1522,7 +1578,7 @@ function admHome(){
       <div><b class="num">${total}</b><span>عضو نشط</span></div>
       <div><b class="num">${ok}</b><span>وضع سليم</span></div>
       <div><b class="num">${leadReady}</b><span>مؤهل للقيادة</span></div>
-      <div><b class="num">${openT.length}</b><span>تاسك مفتوح</span></div>
+      <div><b class="num">${openT.length}</b><span>مهمة مفتوحة</span></div>
     </div>
   </section>`;
 
@@ -1542,10 +1598,10 @@ function admHome(){
       <div class="kpi-val num">${w1+w2}</div>
       <div class="kpi-foot"><span>أول ${w1} · ثاني ${w2} · مراجعة ${rv}</span></div>
     </div>
-    <div class="card kpi hover" data-t="tsk" title="افتح التاسكات">
-      <div class="kpi-top"><span class="kpi-lbl">تاسكات متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div>
+    <div class="card kpi hover" data-t="tsk" title="افتح المهام">
+      <div class="kpi-top"><span class="kpi-lbl">مهام متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div>
       <div class="kpi-val num">${lateT.length}</div>
-      <div class="kpi-foot"><span>من ${openT.length} تاسك مفتوح</span></div>
+      <div class="kpi-foot"><span>من ${openT.length} مهمة مفتوحة</span></div>
     </div>
   </div>`;
 
@@ -1570,8 +1626,8 @@ function admHome(){
 
   const byStatus=Object.keys(TST).map(k=>({k,label:TST[k],v:tasks.filter(t=>t.status===k).length,c:{nostart:C_INFO,prog:C_ROYAL,review:C_GOLD,done:C_OK,blocked:C_WARN,cancel:C_DANGER}[k]})).filter(x=>x.v>0);
   const taskCard=`<div class="card fade-up" style="--i:4">
-    <div class="card-h"><div><h2>التاسكات حسب الحالة</h2><div class="sub">${tasks.length} تاسك إجمالًا</div></div>
-      <button class="btn g s" data-t="tsk">افتح التاسكات</button></div>
+    <div class="card-h"><div><h2>المهام حسب الحالة</h2><div class="sub">${tasks.length} مهمة في الإجمالي</div></div>
+      <button class="btn g s" data-t="tsk">افتح المهام</button></div>
     <div class="bar lg" style="display:flex;gap:2px;background:transparent">
       ${byStatus.map(s=>`<i style="width:${(s.v/tasks.length*100).toFixed(1)}%;background:${s.c}" title="${s.label}: ${s.v}"></i>`).join('')}
     </div>
@@ -1591,7 +1647,7 @@ function admHome(){
       const w=wst(p.commitment),ini=(p.name||'?').split(' ').slice(0,2).map(x=>x[0]||'').join('');
       return `<div class="feed-item">
         <span class="avatar sm">${esc(ini)}</span>
-        <span class="feed-main"><b>${esc(p.name)}</b><span>${esc((p.teams||[]).join(' + ')||'بدون تيم')} · ${p.commitment} نقطة التزام</span></span>
+        <span class="feed-main"><b>${esc(p.name)}</b><span>${esc((p.teams||[]).join(' + ')||'بدون فريق')} · ${p.commitment} نقطة التزام</span></span>
         <span class="b ${w[0]}">${w[1]}</span>
         <button class="btn g s" data-do="openmem" data-id="${p.id}">افتح</button>
       </div>`}).join('')}</div>`
@@ -1641,9 +1697,9 @@ function leadHome(){
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
-        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>قائد فريق ${esc(team)}<span class="dot"></span>${members.length} عضو في تيمك</div></div>
-      <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} تاسكات التيم${rev.length?` (${rev.length})`:''}</button>
-        <button class="btn g" data-t="mem">${svg('users')} أعضاء تيمي</button></div>
+        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>قائد فريق ${esc(team)}<span class="dot"></span>${members.length} عضو في فريقك</div></div>
+      <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} مهام الفريق${rev.length?` (${rev.length})`:''}</button>
+        <button class="btn g" data-t="mem">${svg('users')} أعضاء فريقي</button></div>
     </div>
     <div class="hero-kpis">
       <div><b class="num">${members.length}</b><span>عضو</span></div>
@@ -1652,10 +1708,10 @@ function leadHome(){
       <div><b class="num">${lateT.length}</b><span>متأخر</span></div>
     </div></section>
     <div class="kpis fade-up" style="--i:1">
-      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">أعضاء تيمي</span><span class="kpi-ico">${svg('users')}</span></div><div class="kpi-val num">${members.length}</div><div class="kpi-foot"><span>فريق ${esc(team)}</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">أعضاء فريقي</span><span class="kpi-ico">${svg('users')}</span></div><div class="kpi-val num">${members.length}</div><div class="kpi-foot"><span>فريق ${esc(team)}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">إنذارات</span><span class="kpi-ico warn">${svg('alert')}</span></div><div class="kpi-val num">${w1+w2}</div><div class="kpi-foot"><span>أول ${w1} · ثاني ${w2} · مراجعة ${rv}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">تحت المراجعة</span><span class="kpi-ico gold">${svg('tasks')}</span></div><div class="kpi-val num">${rev.length}</div><div class="kpi-foot"><span>تسليم مستني قرار</span></div></div>
-      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">تاسكات متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div><div class="kpi-val num">${lateT.length}</div><div class="kpi-foot"><span>من ${tasks.length} تاسك</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">مهام متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div><div class="kpi-val num">${lateT.length}</div><div class="kpi-foot"><span>من ${tasks.length} مهمة</span></div></div>
     </div>
     <div class="card fade-up" style="--i:2"><div class="card-h"><div><h2>نشاط النقاط</h2><div class="sub">آخر ١٤ يوم — نشاط فريقك</div></div>
       <div class="card-tools"><span class="b royal no-dot">التزام</span><span class="b gold no-dot">إنجاز</span></div></div>${barChart(series)}</div>
@@ -1672,14 +1728,14 @@ function memberHome(){
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
-        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${esc((me.teams||[]).join(' + ')||'بدون تيم')}<span class="dot"></span><span class="b ${w[0]}">${w[1]}</span></div></div>
-      <div class="actions"><button class="btn gold" data-t="mine">${svg('mark')} تاسكاتي${openMine.length?` (${openMine.length})`:''}</button></div>
+        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${esc((me.teams||[]).join(' + ')||'بدون فريق')}<span class="dot"></span><span class="b ${w[0]}">${w[1]}</span></div></div>
+      <div class="actions"><button class="btn gold" data-t="mine">${svg('mark')} مهامي${openMine.length?` (${openMine.length})`:''}</button></div>
     </div>
     <div class="hero-kpis">
       <div><b class="num">${tot}</b><span>إجمالي النقاط</span></div>
       <div><b class="num">${p.commitment}</b><span>التزام</span></div>
       <div><b class="num">${p.achievement}</b><span>إنجاز</span></div>
-      <div><b class="num">${openMine.length}</b><span>تاسك مفتوح</span></div>
+      <div><b class="num">${openMine.length}</b><span>مهمة مفتوحة</span></div>
     </div></section>
     <div class="dash-2">
       <div class="card fade-up" style="--i:1">
@@ -1716,10 +1772,278 @@ function memberHome(){
     DEMO=true;
     const d=demoData(DEMO_ROLE==='lead'?'lead':DEMO_ROLE==='member'?'member':'admin');
     me=d.me;cfg=d.cfg;pts=d.pts;evs=d.evs;tasks=d.tasks;logRows=d.logRows;
-    tab='home';loading=false;netErr=false;
+    tab=(location.hash||'').replace('#','')||'home';loading=false;netErr=false;
     setTimeout(show,0);
   }
 })();
+
+/* =====================================================================
+   DOSERA HR — Members screen (stage 2)
+   Redesign of admMem / leadMem / member detail / edit / delete / add.
+   Uses the existing state, acts{} and data only — no logic changes.
+   ===================================================================== */
+
+/* icons used here */
+ICO.search='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>';
+ICO.filter='<path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/>';
+ICO.copy='<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2.5 2.5 0 0 0-2.5 2.5V13"/>';
+ICO.back='<path d="M15 5l-7 7 7 7"/>';
+ICO.edit='<path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>';
+
+function ini2(name){return (name||'?').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase()}
+function roleBadge(p){
+  if(p.role==='admin')return '<span class="b gold no-dot">مسؤول</span>';
+  if(p.role==='lead')return `<span class="b royal no-dot">قائد ${esc(p.lead_of||'')}</span>`;
+  return '<span class="b no-dot">عضو</span>';
+}
+function teamChips(p){
+  const t=(p.teams||[]).filter(Boolean);
+  if(!t.length)return '<span class="sm muted">بدون فريق</span>';
+  return t.map(x=>`<span class="chip">${esc(x)}</span>`).join(' ');
+}
+function memStats(list){
+  const c={total:list.length,w1:0,w2:0,rv:0,ok:0,susp:0,lead:0};
+  list.forEach(p=>{
+    const k=wst(p.commitment)[0];
+    if(k==='w1')c.w1++;else if(k==='w2')c.w2++;else if(k==='review')c.rv++;else c.ok++;
+    if(p.status==='suspended')c.susp++;
+    if(p.commitment+p.achievement>=cfg.lead)c.lead++;
+  });
+  return c;
+}
+function statStrip(c){
+  const items=[['الأعضاء',c.total,'users',''],['سليم',c.ok,'check','ok'],['إنذار أول',c.w1,'alert','warn'],
+    ['إنذار ثانٍ',c.w2,'alert','danger'],['مراجعة العضوية',c.rv,'shield','danger'],['مؤهلون للقيادة',c.lead,'crown','gold']];
+  return `<div class="statstrip">${items.map(([l,v,ic,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(ic)}</span><div><b class="num">${v}</b><span>${l}</span></div></div>`).join('')}</div>`;
+}
+function toolbar(list,total,showCsv){
+  return `<div class="toolbar">
+    <div class="field-search"><span class="fs-ico">${svg('search')}</span>
+      <input id="mq" data-f="q" value="${esc(mf.q)}" placeholder="ابحث بالاسم أو رقم العضو…" autocomplete="off"></div>
+    <select data-f="team" class="tb-sel" aria-label="الفريق">
+      <option value="">كل الفرق</option>
+      ${TEAMS.map(t=>`<option${mf.team===t?' selected':''}>${t}</option>`).join('')}
+    </select>
+    <select data-f="st" class="tb-sel" aria-label="الوضع">
+      ${[['','كل الأوضاع'],['active','نشط'],['suspended','موقوف'],['ok','سليم'],['w1','إنذار أول'],['w2','إنذار ثانٍ'],['review','مراجعة العضوية']]
+        .map(([k,x])=>`<option value="${k}"${mf.st===k?' selected':''}>${x}</option>`).join('')}
+    </select>
+    <span class="tb-count">${list.length} من ${total}</span>
+    ${showCsv?`<button class="btn g s" data-do="csv">${svg('download')} تنزيل CSV</button>`:''}
+  </div>`;
+}
+function ptsCell(p){
+  const tot=p.commitment+p.achievement,pc=Math.min(100,Math.round(tot/cfg.lead*100));
+  return `<div class="pts"><div class="pts-top"><b class="num">${tot}</b><span class="sm muted num">${p.commitment} + ${p.achievement}</span></div>
+    <div class="bar"><i style="width:${pc}%"></i></div></div>`;
+}
+function memActions(p,admin){
+  if(!admin)return `<button class="iconbtn xs" data-do="openmem" data-id="${p.id}" title="تفاصيل العضو">${svg('eye')}</button>`;
+  return `<div class="row-actions">
+    <button class="iconbtn xs" data-do="openmem" data-id="${p.id}" title="تفاصيل العضو">${svg('eye')}</button>
+    <button class="iconbtn xs" data-do="editmem" data-id="${p.id}" title="تعديل العضو">${svg('edit')}</button>
+    <button class="iconbtn xs" data-do="resetcode" data-no="${esc(p.member_no)}" title="كود جديد">${svg('refresh')}</button>
+    ${p.id===me.id?'':`<button class="iconbtn xs danger" data-do="delmem" data-id="${p.id}" title="حذف العضو">${svg('x')}</button>`}
+  </div>`;
+}
+function memTable(list,admin){
+  const rows=list.map(p=>{
+    const w=wst(p.commitment);
+    return `<tr>
+      <td data-l="العضو"><div class="mcell"><span class="avatar sm">${esc(ini2(p.name))}</span>
+        <div class="mcell-t"><b class="mname">${esc(p.name)}</b><span class="mcell-sub">${roleBadge(p)}</span></div></div></td>
+      <td data-l="الرقم"><span class="mono sm">${esc(p.member_no)}</span></td>
+      <td data-l="الفريق">${teamChips(p)}</td>
+      <td data-l="النقاط">${ptsCell(p)}</td>
+      <td data-l="الوضع"><span class="b ${w[0]}">${w[1]}</span>${p.status==='suspended'?' <span class="b er">موقوف</span>':''}</td>
+      <td class="cell-actions">${memActions(p,admin)}</td>
+    </tr>`}).join('');
+  return `<div class="card table-card"><div class="tw"><table class="mem-table">
+    <thead><tr><th>العضو</th><th>الرقم</th><th>الفريق</th><th>النقاط (التزام + إنجاز)</th><th>الوضع</th><th></th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="6">${EMPTY('مفيش أعضاء مطابقين','جرّب تغيّر الفريق أو الوضع أو كلمة البحث.')}</td></tr>`}</tbody>
+  </table></div></div>`;
+}
+function memCards(list,admin){
+  const cards=list.map(p=>{
+    const w=wst(p.commitment);
+    return `<div class="mcard">
+      <div class="mcard-h"><span class="avatar">${esc(ini2(p.name))}</span>
+        <div class="mcard-t"><b>${esc(p.name)}</b><span class="mono tiny">${esc(p.member_no)} · ${esc((p.teams||[]).join(' + ')||'بدون فريق')}</span></div>
+        <span class="b ${w[0]}">${w[1]}</span></div>
+      <div class="mcard-stats">
+        <div><b class="num">${p.commitment+p.achievement}</b><span>إجمالي</span></div>
+        <div><b class="num">${p.commitment}</b><span>التزام</span></div>
+        <div><b class="num">${p.achievement}</b><span>إنجاز</span></div>
+        <div class="mcard-role">${roleBadge(p)}</div>
+      </div>
+      <div class="bar"><i style="width:${Math.min(100,Math.round((p.commitment+p.achievement)/cfg.lead*100))}%"></i></div>
+      <div class="mcard-f">${memActions(p,admin)}</div>
+    </div>`}).join('');
+  return `<div class="mem-cards">${cards||`<div class="card">${EMPTY('مفيش أعضاء مطابقين','جرّب تغيّر الفريق أو الوضع أو كلمة البحث.')}</div>`}</div>`;
+}
+
+/* ---------- modals ---------- */
+function addModal(){
+  return `<div class="modal" id="addModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="إضافة عضو">
+      <div class="modal-h"><h2>إضافة عضو</h2><button class="iconbtn" data-close="addModal" aria-label="إغلاق">${svg('x')}</button></div>
+      <div class="modal-b">
+        <label for="nn">اسم العضو</label>
+        <input id="nn" placeholder="الاسم الكامل" autocomplete="off">
+        <div class="two-col">
+          <div><label for="nt">الفريق</label><select id="nt">${TEAMS.map(x=>`<option>${x}</option>`).join('')}</select></div>
+          <div><label for="nrl">الدور</label><select id="nrl"><option value="member">عضو</option><option value="admin">مسؤول</option></select></div>
+        </div>
+        <div class="note-box sm">الكود بيظهر <b>مرة واحدة</b> بعد الإضافة. انسخه وابعته للعضو في رسالة خاصة.</div>
+      </div>
+      <div class="modal-f">
+        <button class="btn gold" data-do="newmember">${svg('plus')} إضافة وتوليد الكود</button>
+        <button class="btn g" data-close="addModal">إلغاء</button>
+      </div>
+    </div>
+  </div>`;
+}
+function editCard(){
+  const p=pts.find(x=>x.id===editId);if(!p)return '';
+  const self=p.id===me.id;
+  return `<div class="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="تعديل عضو">
+      <div class="modal-h"><h2>تعديل ${esc(p.name)}</h2><button class="iconbtn" data-do="canceledit" aria-label="إغلاق">${svg('x')}</button></div>
+      <div class="modal-b">
+        <div class="who-line"><span class="avatar">${esc(ini2(p.name))}</span><div><b>${esc(p.name)}</b><div class="sm muted mono">${esc(p.member_no)}</div></div></div>
+        <label>الفرق (١ أو ٢)</label>
+        <div class="chips-in">${TEAMS.map(t=>`<label class="chk"><input type="checkbox" class="etm" value="${t}"${((p.teams||[]).includes(t))?' checked':''}><span>${t}</span></label>`).join('')}</div>
+        <div class="two-col">
+          <div><label for="er">الدور</label><select id="er"${self?' disabled':''}>
+            <option value="member"${p.role==='member'?' selected':''}>عضو</option>
+            <option value="lead"${p.role==='lead'?' selected':''}>قائد فريق</option>
+            <option value="admin"${p.role==='admin'?' selected':''}>مسؤول</option></select></div>
+          <div><label for="es">الحالة</label><select id="es"${self?' disabled':''}>
+            <option value="active"${p.status==='active'?' selected':''}>نشط</option>
+            <option value="suspended"${p.status==='suspended'?' selected':''}>موقوف</option></select></div>
+        </div>
+        <div><label for="elo">قيادة فريق (للقائد)</label><select id="elo">
+          <option value=""${!p.lead_of?' selected':''}>—</option>
+          ${TEAMS.map(t=>`<option value="${t}"${p.lead_of===t?' selected':''}>${t}</option>`).join('')}</select></div>
+        ${self?'<div class="note-box sm">مش مسموح تغيّر دورك أو حالتك انت نفسك — عشان محدش يقفل على نفسه.</div>':''}
+      </div>
+      <div class="modal-f"><button class="btn" data-do="savemem">حفظ التعديلات</button><button class="btn g" data-do="canceledit">إلغاء</button></div>
+    </div>
+  </div>`;
+}
+function delCard(){
+  const p=pts.find(x=>x.id===delId);if(!p)return '';
+  return `<div class="modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="تأكيد الحذف">
+      <div class="modal-h"><h2 style="color:var(--danger)">حذف العضو</h2><button class="iconbtn" data-do="canceldel" aria-label="إغلاق">${svg('x')}</button></div>
+      <div class="modal-b">
+        <div class="who-line"><span class="avatar">${esc(ini2(p.name))}</span><div><b>${esc(p.name)}</b><div class="sm muted mono">${esc(p.member_no)} · ${esc((p.teams||[]).join(' + ')||'بدون فريق')}</div></div></div>
+        <div class="danger-box">هيتحذف نهائيًا: الحساب، الكود، كل أحداث النقاط، وكل تسليماته. الخطوة دي <b>مش بترجع</b>.</div>
+      </div>
+      <div class="modal-f"><button class="btn danger-solid" data-do="confirmdel" data-id="${p.id}" data-no="${esc(p.member_no)}">أيوه، احذف نهائيًا</button><button class="btn g" data-do="canceldel">إلغاء</button></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- screens ---------- */
+function admMem(){
+  if(mview)return memDetail();
+  const all=cnt(),list=filtered(),c=memStats(all),rev=tasks.filter(t=>t.status==='review').length;
+  return `<div class="dash">
+    <div class="page-h fade-up">
+      <div><h1>الأعضاء</h1><div class="sub">${all.length} حساب في ${TEAMS.length} فرق · ${c.susp} موقوف</div></div>
+      <div class="actions">
+        <button class="btn gold" data-open="addModal">${svg('plus')} إضافة عضو</button>
+        ${rev?`<button class="btn g" data-do="goreview">${svg('tasks')} مراجعة التسليمات (${rev})</button>`:''}
+      </div>
+    </div>
+    ${statStrip(c)}
+    <div class="card fade-up" style="--i:1;padding:14px">
+      ${toolbar(list,all.length,true)}
+      <div class="mt">${memTable(list,true)}</div>
+    </div>
+    ${memCards(list,true)}
+    ${addModal()}
+    ${editId?editCard():''}
+    ${delId?delCard():''}
+  </div>`;
+}
+function leadMem(){
+  if(mview)return memDetail();
+  const all=cnt(),list=filtered(),c=memStats(all);
+  return `<div class="dash">
+    <div class="page-h fade-up">
+      <div><h1>أعضاء فريقي</h1><div class="sub">فريق ${esc(me.lead_of||'')} · ${all.length} عضو</div></div>
+    </div>
+    ${statStrip(c)}
+    <div class="card fade-up" style="--i:1;padding:14px">
+      ${toolbar(list,all.length,false)}
+      <div class="mt">${memTable(list,false)}</div>
+    </div>
+    ${memCards(list,false)}
+  </div>`;
+}
+function memDetail(){
+  const p=pts.find(x=>x.id===mview);if(!p)return '';
+  const tot=p.commitment+p.achievement,w=wst(p.commitment),pc=Math.min(100,Math.round(tot/cfg.lead*100));
+  const er=mEv.map(e=>`<tr><td data-l="التاريخ">${esc(e.date)}</td><td data-l="الحدث">${esc(e.label)}</td>
+    <td data-l="النقاط"><span class="b ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span></td>
+    <td data-l="ملاحظة" class="note">${esc(e.note||'')}</td></tr>`).join('')||`<tr><td colspan="4">${EMPTY('مفيش أحداث','مفيش أي حدث نقاط مسجل للعضو ده.')}</td></tr>`;
+  const tr=mTk.map(t=>`<tr><td data-l="المهمة"><b>${esc(t.title)}</b>${t.link?`<div class="note">${esc(t.link)}</div>`:''}</td>
+    <td data-l="الديدلاين">${esc(t.due||'')} ${late(t)?'<span class="b er">متأخر</span>':''}</td>
+    <td data-l="الحالة"><span class="b">${TST[t.status]}</span></td></tr>`).join('')||`<tr><td colspan="3">${EMPTY('مفيش مهام','مفيش مهام مسندة للعضو ده.')}</td></tr>`;
+  return `<div class="dash">
+    <div class="page-h fade-up">
+      <button class="btn g s" data-do="closemem">${svg('back')} رجوع للأعضاء</button>
+      <div class="actions">${isAdmin()?`<button class="btn g s" data-do="editmem" data-id="${p.id}">${svg('edit')} تعديل</button>`:''}</div>
+    </div>
+    <section class="hero fade-up" style="--i:0">
+      <div class="hero-row">
+        <div class="who-hero">
+          <span class="avatar lg">${esc(ini2(p.name))}</span>
+          <div><h1 style="font-size:24px">${esc(p.name)}</h1>
+            <div class="sub"><span class="dot"></span><span class="mono">${esc(p.member_no)}</span><span class="dot"></span>${teamChips(p)}<span class="dot"></span>${roleBadge(p)}<span class="b ${w[0]}">${w[1]}</span>${p.status==='suspended'?'<span class="b er">موقوف</span>':''}</div></div>
+        </div>
+      </div>
+      <div class="hero-kpis">
+        <div><b class="num">${tot}</b><span>الإجمالي</span></div>
+        <div><b class="num">${p.commitment}</b><span>الالتزام</span></div>
+        <div><b class="num">${p.achievement}</b><span>الإنجاز</span></div>
+        <div><b class="num">${Math.max(0,cfg.lead-tot)}</b><span>للقيادة</span></div>
+      </div>
+      <div class="mt"><div class="bar lg"><i style="width:${pc}%"></i></div></div>
+    </section>
+    <div class="card fade-up" style="--i:1"><div class="card-h"><div><h2>أحداث النقاط</h2><div class="sub">${mEv.length} حدث</div></div></div>
+      <div class="tw"><table><thead><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>${er}</tbody></table></div></div>
+    <div class="card fade-up" style="--i:2"><div class="card-h"><div><h2>المهام</h2><div class="sub">${mTk.length} مهمة</div></div></div>
+      <div class="tw"><table><thead><tr><th>المهمة</th><th>الديدلاين</th><th>الحالة</th></tr></thead><tbody>${tr}</tbody></table></div></div>
+  </div>`;
+}
+
+/* modal + toolbar wiring (runs after every render) */
+function wireMembers(){
+  document.querySelectorAll('[data-open]').forEach(b=>{
+    b.onclick=()=>{const m=$(b.dataset.open);if(m){m.hidden=false;const f=m.querySelector('input');if(f)setTimeout(()=>f.focus(),60)}};
+  });
+  document.querySelectorAll('[data-close]').forEach(b=>{
+    b.onclick=()=>{const m=$(b.dataset.close);if(m)m.hidden=true};
+  });
+  document.querySelectorAll('.modal').forEach(m=>{
+    m.onclick=e=>{if(e.target===m)m.hidden=true};
+  });
+  const q=$('mq');
+  if(q&&!q.dataset.wired){
+    q.dataset.wired='1';
+    let t=null;
+    q.addEventListener('input',()=>{
+      clearTimeout(t);
+      t=setTimeout(()=>{
+        mf.q=q.value;show();
+        const n=$('mq');if(n){n.focus();const v=n.value;n.setSelectionRange(v.length,v.length)}
+      },260);
+    });
+  }
+}
 
 </script>
 </body>
