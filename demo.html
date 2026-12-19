@@ -1876,7 +1876,7 @@ function leadHome(){
   return `<div class="dash">
     <section class="hero fade-up" style="--i:0"><div class="hero-row">
       <div><h1>${hello(esc(me.name.split(' ')[0]))} <span aria-hidden="true">👋</span></h1>
-        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>قائد فريق ${esc(team)}<span class="dot"></span>${members.length} عضو في فريقك</div></div>
+        <div class="sub"><span class="dot"></span>${esc(todayTxt)}<span class="dot"></span>${LANG==='en'?'Team lead':'قائد فريق'} ${esc(team)}<span class="dot"></span>${members.length} عضو في فريقك</div></div>
       <div class="actions"><button class="btn gold" data-t="tsk">${svg('tasks')} مهام الفريق${rev.length?` (${rev.length})`:''}</button>
         <button class="btn g" data-t="mem">${svg('users')} أعضاء فريقي</button></div>
     </div>
@@ -2009,7 +2009,7 @@ const cnt=()=>pts.filter(p=>p.counted!==false);
 function ini2(name){return (name||'?').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase()}
 function roleBadge(p){
   if(p.role==='admin')return '<span class="b gold no-dot">مسؤول</span>';
-  if(p.role==='lead')return `<span class="b royal no-dot">قائد ${esc(p.lead_of||'')}</span>`;
+  if(p.role==='lead')return `<span class="b royal no-dot">${LANG==='en'?'Lead':'قائد'} ${esc(p.lead_of||'')}</span>`;
   return '<span class="b no-dot">عضو</span>';
 }
 function teamChips(p){
@@ -2132,13 +2132,13 @@ function editCard(){
         <div class="two-col">
           <div><label for="er">الدور</label><select id="er"${self?' disabled':''}>
             <option value="member"${p.role==='member'?' selected':''}>عضو</option>
-            <option value="lead"${p.role==='lead'?' selected':''}>قائد فريق</option>
+            <option value="lead"${p.role==='lead'?' selected':''}>${LANG==='en'?'Team lead':'قائد فريق'}</option>
             <option value="admin"${p.role==='admin'?' selected':''}>مسؤول</option></select></div>
           <div><label for="es">الحالة</label><select id="es"${self?' disabled':''}>
             <option value="active"${p.status==='active'?' selected':''}>نشط</option>
             <option value="suspended"${p.status==='suspended'?' selected':''}>موقوف</option></select></div>
         </div>
-        <div><label for="elo">قيادة فريق (للقائد)</label><select id="elo">
+        <div><label for="elo">${LANG==='en'?'Leads team (for leads)':'قيادة فريق (للقائد)'}</label><select id="elo">
           <option value=""${!p.lead_of?' selected':''}>—</option>
           ${TEAMS.map(t=>`<option value="${t}"${p.lead_of===t?' selected':''}>${t}</option>`).join('')}</select></div>
         ${self?'<div class="note-box sm">مش مسموح تغيّر دورك أو حالتك انت نفسك — عشان محدش يقفل على نفسه.</div>':''}
@@ -2189,7 +2189,7 @@ function leadMem(){
   const all=cnt(),list=filtered(),c=memStats(all);
   return `<div class="dash">
     <div class="page-h fade-up">
-      <div class="ph-info"><b>${all.length} عضو</b><span class="sm muted"> · فريق ${esc(me.lead_of||'')}</span></div>
+      <div class="ph-info"><b>${all.length} عضو</b><span class="sm muted"> · ${LANG==='en'?'Team':'فريق'} ${esc(me.lead_of||'')}</span></div>
     </div>
     ${statStrip(c)}
     <div class="card fade-up" style="--i:1;padding:14px">
