@@ -937,6 +937,42 @@ img,svg,canvas{max-width:100%}
 @media (max-width:860px){.brand-logo{display:block;max-width:216px}.brand-sym{display:none}}
 .login-logo{height:104px;width:auto;display:block;margin:0 auto 14px}
 @media (max-width:380px){.login-logo{height:86px}}
+/* ---------- attendance sessions ---------- */
+.sess-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.sess-kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.sess-kpi b{font-size:20px;font-weight:700;color:var(--text)}
+.sess-list{display:flex;flex-direction:column;gap:10px}
+.sess-row{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .18s,transform .18s}
+.sess-row:hover{border-color:rgba(216,178,106,.45);transform:translateY(-1px)}
+.sess-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:6px 8px;border-radius:12px;background:var(--surface-3);line-height:1.15;flex:none}
+.sess-date b{font-size:19px;color:var(--text)}
+.sess-date i{font-style:normal;font-size:11px;color:var(--muted)}
+.sess-date em{font-style:normal;font-size:10px;color:var(--muted);opacity:.75}
+.sess-main{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.sess-t{font-weight:600;font-size:14.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess-sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sess-rate{display:flex;flex-direction:column;align-items:center;min-width:52px;flex:none}
+.sess-rate b{font-size:15px;color:var(--text)}
+.sess-rate i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.sess-go{color:var(--muted);display:flex;flex:none}
+.sess-go svg{width:18px;height:18px}
+.sess-sum-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sess-big{font-size:30px;font-weight:700;display:block;line-height:1}
+.sess-pills{display:flex;gap:6px;flex-wrap:wrap}
+.sess-bar{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:12px}
+.sess-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#E7C98B);border-radius:99px}
+.att-st{display:flex;justify-content:flex-end;align-items:center}
+.empty-state{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 18px}
+.es-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--gold-bg);color:var(--gold)}
+.es-ic svg{width:22px;height:22px}
+.notice-card{border-color:rgba(216,178,106,.35);background:var(--gold-bg)}
+@media(max-width:560px){
+  .sess-kpis{grid-template-columns:1fr;gap:8px}
+  .sess-row{flex-wrap:wrap;gap:10px;padding:12px}
+  .sess-rate{order:3;align-items:flex-start}
+  .sess-sub .muted{display:none}
+  .att-st{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
@@ -1048,7 +1084,16 @@ async function load(){
   }
   netErr=false;
   cfg=s.data?.cfg; pts=q.data||[]; evs=e.data||[]; tasks=t.data||[]; logRows=l?.data||[];
+  await loadSessions();
   return true;
+}
+/* attendance sessions: read surface is optional until the DB update lands */
+async function loadSessions(){
+  try{
+    const r=await sb.from('attendance_sessions').select('*').order('date',{ascending:false}).limit(200);
+    if(r.error){SESS_OK=false;SESS=[];return false}
+    SESS=r.data||[];SESS_OK=true;return true;
+  }catch(err){SESS_OK=false;SESS=[];return false}
 }
 
 function units(list){const out=[],by={};list.forEach(t=>{if(t.group_id){if(!by[t.group_id]){by[t.group_id]={gid:t.group_id,rows:[]};out.push(by[t.group_id])}by[t.group_id].rows.push(t)}else out.push({row:t})});return out}
@@ -1292,27 +1337,36 @@ const acts={
     banner=`كود جديد لـ ${b.dataset.no}: ${fmtCode(r.data)} — القديم اتلغى.`;
     await load(); show();
   },
+  newatt:()=>{ATTVIEW={mode:'new',id:null,title:'',date:today()};ATTST={};banner='';msg='';show()},
+  attback:()=>{ATTVIEW={mode:'list',id:null};banner='';msg='';show()},
+  opensess:async b=>{
+    const id=b.dataset.id, s0=SESS.find(x=>x.id===id);
+    ATTVIEW={mode:'detail',id,title:s0&&s0.title,date:s0&&s0.date};
+    banner='';msg='';show();
+    if(!SESS_DETAIL[id]){
+      const r=await sb.from('events').select('*').eq('session_id',id);
+      if(!r.error)SESS_DETAIL[id]=r.data||[];
+    }
+    show();
+  },
   saveatt:async()=>{
-    const note=v('an')||null, ev=[];
+    const note=v('an')||null;
+    const title=(v('stitle')||'').trim()||null;
+    const sdate=v('sdate')||today();
     const map={present:['attend','حضور جلسة','C'],absent:['absent','غياب بدون عذر','C'],late:['late','تأخير متكرر','C']};
-    for(const p of pts){const st=v('a_'+p.id); const m=map[st]; if(!m) continue;
-      ev.push({member_id:p.id,type:m[0],label:m[1],cat:m[2],pts:cfg.vals[m[0]],note});}
-    if(!ev.length){msg='محددتش حالة لحد.';return show()}
-    const payload={p_rows:ev};
+    const rows=[];
+    for(const p of pts){const st=v('a_'+p.id);const m=map[st];if(!m)continue;
+      rows.push({member_id:p.id,type:m[0],label:m[1],cat:m[2],pts:cfg.vals[m[0]],note});}
+    if(!rows.length){msg='محددتش حالة لحد.';return show()}
+    const payload={p_rows:rows,p_session_title:title,p_session_date:sdate};
     const p=pendStart('attendance',payload);
     const r=await sb.rpc('record_attendance',{...payload,p_request:p.id});
     if(r.error){msg=/different payload|conflict/i.test(r.error.message)?'المفتاح ده اتستخدم قبل كده لعملية تانية. جرّب تاني بعد ما تتأكد.':('فشل: '+r.error.message);return show()}
     pendDone('attendance',p.id);
     const d=r.data||{};
-    const det=(d.already_today_detail||[]).map(x=>x&&x.label?x.label:(x&&x.type)||'').filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
-    banner=`اتسجل حضور ${d.inserted||0} عضو بتاريخ ${d.date||today()}`+((d.already_today||d.already_sent)?` · ${(d.already_today||0)+(d.already_sent||0)} كانوا متسجلين قبل كده`+(det?` (الحالة المسجّلة: ${det} — لو دي غلط، امسح الصف من آخر الأحداث وأعد التسجيل)`:'') :'')+'.';
-    const ins=d.inserted||0;
-    if(ins>0&&typeof undoBar==='function')undoBar('اتسجل حضور '+ins+' عضو.',async()=>{
-      const del=await sb.from('events').delete().eq('request_id',p.id).select('id');
-      if(del.error){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
-      await load();show();toast('اترجع: تسجيل الحضور اتشال.','ok');
-    });
-    msg=''; await load(); show();
+    banner=`اتسجلت جلسة "${d.session_title||title||'بدون عنوان'}" بتاريخ ${d.session_date||sdate} — ${d.inserted||rows.length} عضو.`;
+    msg='';ATTVIEW={mode:'list',id:null};
+    await load(); show();
   },
   csv:()=>dlCSV(),
   retry:async()=>{ await load(); show() },
@@ -1406,6 +1460,7 @@ const ICO={
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M6.5 6.5 9 9M15 15l2.5 2.5M17.5 6.5 15 9M9 15l-2.5 2.5"/>',
   download:'<path d="M12 4v10"/><path d="m8 11 4 4 4-4"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/>',
   dot:'<circle cx="12" cy="12" r="4"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
   bolt:'<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/>'
 };
 const svg=(n,cls)=>`<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||ICO.dot}</svg>`;
@@ -1634,6 +1689,25 @@ function demoData(role){
         pts:[1,2,-1,2,-1,3,1][li],note:'',created_at:iso+'T10:00:00Z'});
     }
   }
+  /* attendance sessions (demo): every meeting has its own record */
+  const SESS_T=['ميتينج الفريق الأسبوعي','مراجعة أداء ديسمبر','جلسة تخطيط الحملة','ميتينج القادة'];
+  const sessions=[];
+  for(let i=0;i<4;i++){
+    const day=new Date();day.setDate(day.getDate()-(i*5+1));
+    const iso=day.toLocaleDateString('en-CA');
+    const id='sess'+i;
+    const row={id,title:SESS_T[i],date:iso,present:0,absent:0,late:0,excused:0,total:0};
+    pts.forEach((p,j)=>{
+      if((j+i)%9===6)return;
+      const st=(j+i)%11===4?'absent':((j+i)%7===3?'late':'attend');
+      evs.push({id:'se'+i+'_'+j,member_id:p.id,date:iso,
+        label:st==='attend'?'حضور جلسة':st==='absent'?'غياب بدون عذر':'تأخير متكرر',
+        cat:'C',pts:st==='attend'?1:-1,note:'',session_id:id,created_at:iso+'T19:00:00Z'});
+      row[st==='attend'?'present':st==='absent'?'absent':'late']++;
+      row.total++;
+    });
+    sessions.push(row);
+  }
   const TSTX=['prog','review','done','blocked','nostart'];
   const tasks=[];const titles=['تجهيز محتوى الأسبوع الرابع','تقرير حضور شهر ديسمبر','تصميم بوست الحملة','مراجعة ملف الأعضاء الجدد','تنسيق فعالية اليوم المفتوح','تحديث بيانات الفرق'];
   for(let i=0;i<14;i++){
@@ -1667,12 +1741,12 @@ function demoData(role){
     ev=evs.filter(e=>ids.has(e.member_id));
     tk=tasks.filter(t=>ids.has(t.assignee));
   }
-  return {me,cfg,pts:ps,evs:ev,tasks:tk,logRows};
+  return {me,cfg,pts:ps,evs:ev,tasks:tk,logRows,sessions};
 }
 
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
-  admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','حضور جلسة','cal'],['add','تسجيل نقاط','plus'],
+  admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','الحضور','cal'],['add','تسجيل نقاط','plus'],
          ['mine','مهامي','mark'],['tsk','المهام','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
   lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
   member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
@@ -1906,7 +1980,7 @@ function admHome(){
       </div>
       <div class="actions">
         <button class="btn gold" data-do="goreview">${svg('tasks')} ${t('مراجعة التسليمات')}${rev.length?` (${rev.length})`:''}</button>
-        <button class="btn g" data-t="att">${svg('cal')} تسجيل الحضور</button>
+        <button class="btn g" data-t="att">${svg('cal')} الحضور</button>
       </div>
     </div>
     <div class="hero-kpis">
@@ -2151,6 +2225,7 @@ function gateScreen(){
     DEMO=true;
     const d=demoData(DEMO_ROLE==='lead'?'lead':DEMO_ROLE==='member'?'member':'admin');
     me=d.me;cfg=d.cfg;pts=d.pts;evs=d.evs;tasks=d.tasks;logRows=d.logRows;
+    SESS=d.sessions||[];SESS_OK=true;SESS_DETAIL={};ATTVIEW={mode:'list',id:null};
     tab=(location.hash||'').replace('#','')||'home';loading=false;netErr=false;
     setTimeout(show,0);
   }else{
@@ -2475,12 +2550,98 @@ function attRow(p){
   return `<div class="att-row">
     <div class="att-who">${avatarOf(p)}<span class="att-nm"><b>${esc(p.name)}</b><span class="mono">${esc(p.member_no)}</span></span></div>
     <div class="segbar" data-att="${p.id}">
-      ${ATT.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}" title="${x}">${ATT_SHORT[k]||x}</button>`).join('')}
+      ${ATT3.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}" title="${attLbl(k)}">${ATT_SHORT[k]||x}</button>`).join('')}
     </div>
-    <select id="a_${p.id}" class="sr" aria-label="${esc(p.name)}">${ATT.map(([k,x])=>`<option value="${k}"${k===cur?' selected':''}>${x}</option>`).join('')}</select>
+    <select id="a_${p.id}" class="sr" aria-label="${esc(p.name)}">${ATT3.map(([k,x])=>`<option value="${k}"${k===cur?' selected':''}>${attLbl(k)}</option>`).join('')}</select>
   </div>`;
 }
+/* attendance is session-based: every meeting gets its own record */
+var SESS=[], SESS_OK=true, SESS_DETAIL={};
+var ATTVIEW={mode:'list',id:null};
+const ATT3=[['present','حضر'],['absent','غياب'],['late','تأخير']];
+
+function attLbl(k){
+  const ar=(ATT.find(a=>a[0]===k)||[k,k])[1];
+  if(LANG!=='en')return ar;
+  return DICT[ar]||({'present':'Present','excused':'Excused','absent':'Absent','late':'Late'}[k])||ar;
+}
+function attChip(k){
+  const cls={present:'ok',absent:'er',excused:'warn',late:'warn'}[k]||'';
+  return `<span class="chip ${cls}">${esc(attLbl(k))}</span>`;
+}
+function sessDateParts(iso){
+  const d=new Date(String(iso||'')+'T00:00:00');
+  if(isNaN(d))return {d:'—',m:'',wd:''};
+  const loc=LANG==='en'?'en-GB':'ar-EG';
+  return {d:String(d.getDate()),m:d.toLocaleDateString(loc,{month:'short'}),wd:d.toLocaleDateString(loc,{weekday:'short'})};
+}
+function sessNums(s){
+  const g=k=>Number((s&&s[k])||0);
+  const present=g('present'),absent=g('absent'),excused=g('excused'),late=g('late');
+  const total=g('total')||(present+absent+excused+late);
+  return {present,absent,excused,late,total,rate:total?Math.round(present*100/total):0};
+}
+function sessEvents(id){
+  if(SESS_DETAIL[id])return SESS_DETAIL[id];
+  return (evs||[]).filter(e=>e.session_id===id);
+}
+function sessStatusOf(list,pid){
+  const e=list.find(x=>x.member_id===pid);
+  if(!e)return null;
+  return e.type==='attend'?'present':e.type==='absent'?'absent':e.type==='late'?'late':e.type==='excused'?'excused':null;
+}
+function sessTitle(s){return (s&&s.title)||(LANG==='en'?'Untitled meeting':'جلسة بدون عنوان')}
+
 function admAtt(){
+  if(ATTVIEW.mode==='new')return attNew();
+  if(ATTVIEW.mode==='detail')return attDetail();
+  return attList();
+}
+
+function attList(){
+  const rows=[...(SESS||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const tot=rows.length;
+  const last=rows[0];
+  const avg=tot?Math.round(rows.reduce((n,s)=>n+sessNums(s).rate,0)/tot):0;
+  const kpis=`<div class="sess-kpis">
+    <div class="sess-kpi"><span class="muted tiny">${LANG==='en'?'Meetings':'عدد الجلسات'}</span><b>${tot}</b></div>
+    <div class="sess-kpi"><span class="muted tiny">${LANG==='en'?'Last meeting':'آخر جلسة'}</span><b>${last?dateShort(last.date):'—'}</b></div>
+    <div class="sess-kpi"><span class="muted tiny">${LANG==='en'?'Average attendance':'متوسط الحضور'}</span><b>${tot?avg+'%':'—'}</b></div>
+  </div>`;
+  const list=rows.map(s=>{
+    const n=sessNums(s), dp=sessDateParts(s.date);
+    return `<button type="button" class="sess-row" data-do="opensess" data-id="${esc(s.id)}">
+      <span class="sess-date"><b>${dp.d}</b><i>${esc(dp.m)}</i><em>${esc(dp.wd)}</em></span>
+      <span class="sess-main">
+        <span class="sess-t">${esc(sessTitle(s))}</span>
+        <span class="sess-sub">
+          <span class="chip ok">${attLbl('present')} ${n.present}</span>
+          <span class="chip er">${attLbl('absent')} ${n.absent}</span>
+          ${n.late?`<span class="chip warn">${attLbl('late')} ${n.late}</span>`:''}
+          ${n.excused?`<span class="chip warn">${attLbl('excused')} ${n.excused}</span>`:''}
+          <span class="muted tiny">${n.total} ${LANG==='en'?'members':'عضو'}</span>
+        </span>
+      </span>
+      <span class="sess-rate"><b>${n.total?n.rate+'%':'—'}</b><i>${LANG==='en'?'present':'حضور'}</i></span>
+      <span class="sess-go">${svg('out')}</span>
+    </button>`;
+  }).join('');
+  const empty=`<div class="card empty-state">
+    <div class="es-ic">${svg('cal')}</div>
+    <b>${LANG==='en'?'No meetings yet':'مفيش جلسات لسه'}</b>
+    <p class="muted">${LANG==='en'?'Every meeting gets its own record. Start the first one.':'كل ميتينج ليه سجل لوحده. ابدأ أول جلسة.'}</p>
+    <button class="btn gold" data-do="newatt">${svg('plus')} ${LANG==='en'?'New meeting':'جلسة جديدة'}</button>
+  </div>`;
+  const notice=SESS_OK?'':`<div class="card notice-card"><b>${LANG==='en'?'Session history is not available yet':'سجل الجلسات لسه مش متاح'}</b>
+    <p class="muted tiny">${LANG==='en'?'Recording a new meeting works. The list appears once the database update lands.':'تسجيل جلسة جديدة شغال. القايمة هتظهر أول ما تحديث القاعدة ينزل.'}</p></div>`;
+  return sHead(LANG==='en'?'Attendance':'الحضور',
+    LANG==='en'?'Each meeting has its own record. More than one meeting a day is fine.':'كل ميتينج ليه سجل لوحده. ممكن أكتر من ميتينج في نفس اليوم.',
+    `<button class="btn gold" data-do="newatt">${svg('plus')} ${LANG==='en'?'New meeting':'جلسة جديدة'}</button>`)
+    +kpis+notice
+    +(tot?`<div class="sess-list">${list}</div>`:empty);
+}
+
+function attNew(){
   const list=cnt();
   const teams=[...new Set(list.flatMap(p=>p.teams&&p.teams.length?p.teams:[p.team||'—']))];
   const groups=teams.map(tm=>{
@@ -2488,21 +2649,64 @@ function admAtt(){
     if(!rows.length)return '';
     return `<div class="att-group"><div class="att-gh"><span class="chip team">${esc(tm)}</span><span class="muted">${rows.length}</span></div>${rows.map(attRow).join('')}</div>`;
   }).join('');
-  return sHead('حضور جلسة','سجّل حضور كل الأعضاء في جلسة واحدة. التاريخ بيتحدد في السيرفر.',
-    `<span class="datechip">${svg('cal')} ${dateShort(new Date().toISOString())}</span>
-     <button class="btn g s" data-bulk="present">${svg('check')} الكل حاضر</button>
-     <button class="btn g s" data-bulk="absent">${svg('x')} الكل غايب</button>`)
+  const t=ATTVIEW;
+  return sHead(LANG==='en'?'New meeting':'جلسة جديدة',
+    LANG==='en'?'Give it a title and a date, then mark every member.':'حدد عنوان وتاريخ الجلسة، بعدين سجّل حالة كل عضو.',
+    `<button class="btn g s" data-do="attback">${svg('out')} ${LANG==='en'?'Back':'رجوع'}</button>`)
   +`<div class="card">
       <div class="row">
-        <div class="grow"><label>ملاحظة تتضاف للكل (اختياري)</label><input id="an" placeholder="مثال: جلسة الأسبوع الرابع"></div>
-        <div class="legend-row">${ATT.map(([k,x])=>`<span class="legend-dot ${k}"></span><span class="muted tiny">${x}</span>`).join('')}</div>
+        <div class="grow"><label>${LANG==='en'?'Meeting title (optional)':'عنوان الجلسة (اختياري)'}</label>
+          <input id="stitle" value="${esc(t.title||'')}" placeholder="${LANG==='en'?'Weekly team meeting':'مثال: ميتينج الفريق الأسبوعي'}"></div>
+        <div><label>${LANG==='en'?'Date':'التاريخ'}</label>
+          <input id="sdate" type="date" value="${esc(t.date||today())}"></div>
+      </div>
+      <div class="row">
+        <div class="grow"><label>${LANG==='en'?'Note for everyone (optional)':'ملاحظة تتضاف للكل (اختياري)'}</label><input id="an" placeholder="${LANG==='en'?'Example: fourth week meeting':'مثال: جلسة الأسبوع الرابع'}"></div>
+        <div class="legend-row">${ATT3.map(([k,x])=>`<span class="legend-dot ${k}"></span><span class="muted tiny">${attLbl(k)}</span>`).join('')}</div>
       </div>
       <div class="att-sum" id="attSum"></div>
     </div>
     <div class="card">${groups}</div>
-    <div class="sticky-bar"><div class="sb-info" id="sbInfo"></div><button class="btn gold" data-do="saveatt">${svg('check')} تسجيل الحضور للكل</button></div>`;
+    <div class="sticky-bar"><div class="sb-info" id="sbInfo"></div><button class="btn gold" data-do="saveatt">${svg('check')} ${LANG==='en'?'Record meeting':'تسجيل الجلسة'}</button></div>`;
 }
 
+function attDetail(){
+  const s=(SESS||[]).find(x=>x.id===ATTVIEW.id)||{id:ATTVIEW.id,title:ATTVIEW.title,date:ATTVIEW.date};
+  const list=sessEvents(s.id);
+  const c={present:0,absent:0,excused:0,late:0};
+  list.forEach(e=>{const k=e.type==='attend'?'present':e.type==='absent'?'absent':e.type==='late'?'late':e.type==='excused'?'excused':null;if(k)c[k]++});
+  const total=Object.values(c).reduce((a,b)=>a+b,0);
+  const rate=total?Math.round(c.present*100/total):0;
+  const members=cnt();
+  const teams=[...new Set(members.flatMap(p=>p.teams&&p.teams.length?p.teams:[p.team||'—']))];
+  const groups=teams.map(tm=>{
+    const rows=members.filter(p=>(p.teams&&p.teams.length?p.teams:[p.team]).includes(tm));
+    if(!rows.length)return '';
+    const body=rows.map(p=>{
+      const st=sessStatusOf(list,p.id);
+      return `<div class="att-row"><div class="att-who">${avatarOf(p)}<span class="att-nm"><b>${esc(p.name)}</b><span class="mono">${esc(p.member_no)}</span></span></div>
+        <div class="att-st">${st?attChip(st):`<span class="chip">${LANG==='en'?'not recorded':'مش متسجل'}</span>`}</div></div>`;
+    }).join('');
+    return `<div class="att-group"><div class="att-gh"><span class="chip team">${esc(tm)}</span><span class="muted">${rows.length}</span></div>${body}</div>`;
+  }).join('');
+  const dp=sessDateParts(s.date);
+  const summary=`<div class="card">
+    <div class="sess-sum-top">
+      <div><b class="sess-big">${total?rate+'%':'—'}</b><span class="muted tiny">${LANG==='en'?'attendance':'نسبة الحضور'}</span></div>
+      <div class="sess-pills">
+        <span class="chip ok">${attLbl('present')} ${c.present}</span>
+        <span class="chip er">${attLbl('absent')} ${c.absent}</span>
+        ${c.late?`<span class="chip warn">${attLbl('late')} ${c.late}</span>`:''}
+        ${c.excused?`<span class="chip warn">${attLbl('excused')} ${c.excused}</span>`:''}
+      </div>
+    </div>
+    <div class="sess-bar"><i style="width:${rate}%"></i></div>
+  </div>`;
+  return sHead(sessTitle(s), `${dp.wd} ${dp.d} ${dp.m} · ${total} ${LANG==='en'?'members':'عضو'}`,
+    `<button class="btn g s" data-do="attback">${svg('out')} ${LANG==='en'?'All meetings':'كل الجلسات'}</button>`)
+    +summary
+    +(total?`<div class="card">${groups}</div>`:`<div class="card empty-state"><div class="es-ic">${svg('cal')}</div><b>${LANG==='en'?'No members in this meeting':'مفيش أعضاء مسجلين في الجلسة دي'}</b></div>`);
+}
 /* ---------- points ---------- */
 function pointsPrev(){
   const p=pts.find(x=>x.id===ADDSEL.mid)||cnt()[0];
@@ -2690,14 +2894,9 @@ function admSet(){
 }
 
 /* ---------- delegated wiring ---------- */
-function attLbl(k){
-  const ar=(ATT.find(a=>a[0]===k)||[k,k])[1];
-  if(LANG!=='en')return ar;
-  return DICT[ar]||({'present':'Present','excused':'Absent (excused)','absent':'Absent (no excuse)','late':'Late'}[k])||ar;
-}
 function attCounts(){
   const list=cnt();
-  const c={present:0,excused:0,absent:0,late:0};
+  const c={present:0,absent:0,late:0};
   list.forEach(p=>{const v=ATTST[p.id]||'present';c[v]=(c[v]||0)+1});
   const sum=Object.entries(c).map(([k,n])=>`<span class="asum"><b>${n}</b> ${attLbl(k)}</span>`).join('');
   const s=document.getElementById('attSum');if(s)s.innerHTML=sum;
