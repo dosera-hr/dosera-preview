@@ -2839,16 +2839,17 @@ function subForm(t){
 }
 function taskItem(t,mode){
   const mine=t.assignee===me.id;
+  const leadTeam=mode==='lead'&&!!me.lead_of&&t.team===me.lead_of;
   return `<div class="titem${t.group_id?' ch g-'+t.group_id:''}${t.group_id&&LRET.id===t.id?' open':''}">
     <div class="titem-t"><b>${esc(t.title)}</b>${t.link?`<a class="tiny" href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a>`:''}${filesHtml(t)?`<div class="tiny">${filesHtml(t)}</div>`:''}</div>
     ${taskMeta(t)}
     <div class="titem-a">
       ${mine?subForm(t):''}
       ${mode==='admin'&&['review','preapproved'].includes(t.status)&&!mine?`<button class="btn s gold" data-do="ok" data-id="${t.id}">${svg('check')} اعتماد + نقاط</button><button class="btn s g" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}
-      ${mode==='lead'&&t.status==='review'&&!mine&&LRET.id!==t.id?`<button class="btn s gold" data-do="lpre" data-id="${t.id}">${svg('check')} اعتماد مبدئي</button><button class="btn s g" data-do="lretform" data-id="${t.id}">إرجاع للعضو</button>`:''}
-      ${mode==='lead'&&t.status==='review'&&!mine&&LRET.id===t.id?`<div class="subform"><input id="lrn${t.id}" placeholder="ملاحظة للعضو (اختياري)" autofocus><button class="btn s g" data-do="lret" data-id="${t.id}">تأكيد الإرجاع</button><button class="btn s" data-do="lretcancel">إلغاء</button></div>`:''}
-      ${mode==='lead'&&t.status==='preapproved'?`<span class="tiny muted">معتمد مبدئيًا — مستنية الاعتماد النهائي من الإدارة.</span>`:''}
-      ${mine&&t.status==='review'?'<span class="tiny muted">مينفعش تعتمد مهمتك — لازم مسؤول تاني.</span>':''}
+      ${leadTeam&&t.status==='review'&&!mine&&LRET.id!==t.id?`<button class="btn s gold" data-do="lpre" data-id="${t.id}">${svg('check')} اعتماد مبدئي</button><button class="btn s g" data-do="lretform" data-id="${t.id}">إرجاع للعضو</button>`:''}
+      ${leadTeam&&t.status==='review'&&!mine&&LRET.id===t.id?`<div class="subform"><input id="lrn${t.id}" placeholder="ملاحظة للعضو (اختياري)" autofocus><button class="btn s g" data-do="lret" data-id="${t.id}">تأكيد الإرجاع</button><button class="btn s" data-do="lretcancel">إلغاء</button></div>`:''}
+      ${leadTeam&&t.status==='preapproved'?`<span class="tiny muted">معتمد مبدئيًا — مستنية الاعتماد النهائي من الإدارة.</span>`:''}
+      ${leadTeam&&mine&&t.status==='review'?'<span class="tiny muted">مينفعش تعتمد مهمتك — لازم مسؤول تاني.</span>':''}
       ${mode==='admin'?`<button class="iconbtn" data-do="deltk" data-id="${t.id}" aria-label="حذف">${svg('x')}</button>`:''}
     </div>
   </div>`;
