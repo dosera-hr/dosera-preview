@@ -1331,7 +1331,7 @@ function applyTheme(){
 function applyLang(){
   document.documentElement.lang=LANG;
   document.documentElement.dir=LANG==='en'?'ltr':'rtl';
-  const b=$('langBtn');if(b){b.textContent=LANG==='en'?'ع':'EN';b.title=LANG==='en'?'العربية':'English'}
+  const b=$('langBtn');if(b){b.textContent=LANG==='en'?'AR':'EN';b.title=LANG==='en'?'Switch to Arabic':'English'}
 }
 function setTheme(v){THEME=v;savePref(THEME_KEY,v);applyTheme();show()}
 function toggleTheme(){setTheme(THEME==='dark'?'light':'dark')}
@@ -1598,7 +1598,7 @@ function show(){
   const meta=PAGE_META[tab]||['',''];
   $('ptitle').textContent=meta[0];$('psub').textContent=meta[1];
   const ini=(me.name||'?').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase();
-  const roleBadge=isAdmin()?'<span class="ro">مسؤول</span>':isLead()?`<span class="ro">قائد ${esc(me.lead_of||'')}</span>`:'';
+  const roleBadge=isAdmin()?`<span class="ro">${LANG==='en'?'Admin':'مسؤول'}</span>`:isLead()?`<span class="ro">${LANG==='en'?`Lead ${esc(me.lead_of||'')}`:`قائد ${esc(me.lead_of||'')}`}</span>`:'';
   $('who').innerHTML=`<span class="avatar sm">${esc(ini)}</span><span style="min-width:0"><span class="wn">${esc(me.name)}${roleBadge}</span><span class="wt">${esc((me.teams||[]).join(' + ')||'بدون فريق')}</span></span>`;
   $('who').hidden=false;$('who').title=me.name;
   $('demoPill').hidden=!DEMO;
@@ -1850,7 +1850,7 @@ function admHome(){
     ${feed.length?`<div class="feed">${feed.map(r=>{
       const ic=/اعتماد/.test(r.action)?'check':/نقاط|حضور/.test(r.action)?'plus':/عضو/.test(r.action)?'users':/حذف/.test(r.action)?'x':/إعدادات/.test(r.action)?'gear':'dot';
       return `<div class="feed-item"><span class="feed-ico">${svg(ic)}</span>
-        <span class="feed-main"><b>${esc(r.action)}</b><span>${esc(r.target||'')} · ${esc(nm(r.actor_id))}</span></span>
+        <span class="feed-main"><b>${esc(actL(r.action))}</b><span>${esc(r.target||'')} · ${esc(nm(r.actor_id))}</span></span>
         <span class="feed-time">${esc(timeFmt(r.created_at))}</span></div>`}).join('')}</div>`
     :`<div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div>`}
   </div>`;
@@ -2467,7 +2467,7 @@ function leadTask(){
   const rev=tasks.filter(t=>t.status==='review').length;
   const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
     :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
-  return sHead('مهام الفريق','مهام فريق '+(me.lead_of||'')+' — إنشاء ومتابعة.','')
+  return sHead('مهام الفريق',(LANG==='en'?'Team '+(me.lead_of||'')+' tasks — create and track.':'مهام فريق '+(me.lead_of||'')+' — إنشاء ومتابعة.'),'')
   +`<div class="statstrip">${[['مهام الفريق',tasks.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['متأخرة',tasks.filter(late).length,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
   +taskForm('lead')+tfBar('lead')+taskList(list,'lead');
 }
@@ -2498,7 +2498,7 @@ function admLog(){
     ${days.map(d=>`<div class="log-day"><div class="log-dh">${dateShort(d)}</div>
       ${byDay[d].map(r=>`<div class="log-item" data-log>
         <span class="feed-ico ${logTone(r.action)}">${svg('dot')}</span>
-        <div class="log-main"><b>${esc(r.action)}</b><span class="muted tiny">${esc(r.target||'')}</span></div>
+        <div class="log-main"><b>${esc(actL(r.action))}</b><span class="muted tiny">${esc(r.target||'')}</span></div>
         <div class="log-side"><span class="tiny">${esc(nm(r.actor_id))}</span><span class="muted tiny">${relTime(r.created_at)}</span></div>
       </div>`).join('')}</div>`).join('')||`<div class="card"><div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div></div>`}
     </div>`;
@@ -2690,6 +2690,20 @@ PATTERNS.push(
   [/^آخر (\d+) يوم$/, (m,a)=>`Last ${a} days`],
   [/^(\d+) عضو$/, (m,a)=>`${a} members`],
   [/^(\d+) نقطة$/, (m,a)=>`${a} points`]
+);
+
+
+/* ---------- known activity-log actions in English ---------- */
+const ACT_EN={'اعتماد مهمة':'Task approved','تسجيل نقاط':'Points logged','إضافة عضو':'Member added',
+  'اعتماد جماعي':'Bulk approval','تغيير الإعدادات':'Settings changed','حذف حدث':'Event deleted',
+  'حذف عضو':'Member deleted','تعديل عضو':'Member updated','تسجيل حضور':'Attendance recorded',
+  'اعتماد تسليم':'Submission approved','رفض تسليم':'Submission rejected','إضافة مهمة':'Task created',
+  'حذف مهمة':'Task deleted','إعادة تعيين الكود':'Code reset'};
+function actL(a){return LANG==='en'?(ACT_EN[a]||a):a}
+PATTERNS.push(
+  [/^· فريق (.*)$/, (m,a)=>`· Team ${a}`],
+  [/^قائد فريق (.*)$/, (m,a)=>`Team lead ${a}`],
+  [/^(\d+) عضو$/, (m,a)=>`${a} members`]
 );
 
 </script>
