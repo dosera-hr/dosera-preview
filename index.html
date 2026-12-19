@@ -724,6 +724,133 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 .ph-info{font-size:14px}
 .ph-info b{font-size:15px}
 @media(max-width:560px){.theme-opts{grid-template-columns:1fr}}
+
+/* ================= stage 3: screens ================= */
+.sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap;margin-bottom:var(--sp-4)}
+.sc-head h1{font-size:var(--fs-h1);line-height:var(--lh-tight);margin:0}
+.sc-head p{margin:4px 0 0;color:var(--muted);font-size:var(--fs-sm)}
+.sc-acts{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.datechip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-sm);color:var(--text-2)}
+.datechip svg{width:16px;height:16px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.grow{flex:1;min-width:180px}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.chip.er,.chip.danger{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+.chip.info{background:var(--royal-bg);color:var(--royal-300);border-color:transparent}
+.chip.team{background:var(--surface-3);color:var(--text-2);border-color:transparent}
+html[data-theme="light"] .chip.info{color:var(--royal-600)}
+.bar.sm{height:6px;flex:1;min-width:60px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-3)}
+.fld label{font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.legend-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.legend-dot.present{background:var(--royal-500)}
+.legend-dot.excused{background:var(--muted)}
+.legend-dot.absent{background:var(--danger)}
+.legend-dot.late{background:var(--warn)}
+
+/* attendance */
+.att-group+.att-group{margin-top:var(--sp-4)}
+.att-gh{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.att-row{display:grid;grid-template-columns:minmax(170px,1.3fr) 84px minmax(300px,1fr);align-items:center;gap:var(--sp-3);padding:10px 4px;border-bottom:1px solid var(--line-2)}
+.att-row:last-child{border-bottom:0}
+.att-who{display:flex;align-items:center;gap:10px;min-width:0}
+.att-nm{display:flex;flex-direction:column;min-width:0}
+.att-nm b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-nm .mono{font-size:var(--fs-xs);color:var(--muted)}
+.segbar{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px;justify-self:start}
+.segbtn{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-xs);padding:7px 12px;border-radius:var(--r-pill);cursor:pointer;transition:background var(--t-fast),color var(--t-fast)}
+.segbtn:hover{color:var(--text)}
+.segbtn.on{background:var(--royal-500);color:#fff}
+.segbtn.on[data-v="absent"]{background:var(--danger)}
+.segbtn.on[data-v="late"]{background:var(--warn);color:#231a05}
+.segbtn.on[data-v="excused"]{background:var(--surface-3);color:var(--text)}
+.att-sum{display:flex;gap:var(--sp-4);flex-wrap:wrap;margin-top:var(--sp-3)}
+.asum{font-size:var(--fs-sm);color:var(--text-2)}
+.asum b{color:var(--text)}
+.sticky-bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-4);padding:12px 16px;border-radius:var(--r-lg);background:var(--surface-glass);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--sh-2);flex-wrap:wrap}
+.sb-info{font-size:var(--fs-sm);color:var(--text-2)}
+
+/* points */
+.field-search{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 12px}
+.field-search svg{width:16px;height:16px;color:var(--muted);flex:none}
+.field-search input{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-sm);outline:none;min-width:0}
+.pick-list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);margin-top:8px;background:var(--surface-2)}
+.pick-row{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:start;padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--line-2)}
+.pick-row:last-child{border-bottom:0}
+.pick-row:hover{background:var(--surface-3)}
+.pick-row.on{background:var(--royal-bg);box-shadow:inset 3px 0 0 var(--royal-500)}
+.pick-nm{display:flex;flex-direction:column;min-width:0}
+.pick-nm b{font-size:var(--fs-sm)}
+.pick-pts{font-family:var(--font-num);font-weight:700;color:var(--text-2)}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ev-chip{display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-md);padding:9px 11px;cursor:pointer;font:inherit;color:var(--text-2);text-align:start;transition:border-color var(--t-fast),background var(--t-fast)}
+.ev-chip span{font-size:var(--fs-xs);line-height:1.3}
+.ev-chip b{font-family:var(--font-num);font-size:var(--fs-sm)}
+.ev-chip i{font-style:normal;font-size:10px;color:var(--muted)}
+.ev-chip.on{border-color:var(--royal-500);background:var(--royal-bg);color:var(--text)}
+.prev{border:1px dashed var(--line-2);border-radius:var(--r-md);padding:12px;margin:var(--sp-3) 0;background:var(--surface-2)}
+.prev-h{display:flex;align-items:center;gap:10px}
+.prev-h>span{display:flex;flex-direction:column}
+.prev-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.prev-kpis>div{display:flex;flex-direction:column;gap:2px}
+.prev-kpis b{font-family:var(--font-num);font-size:var(--fs-h3)}
+.prev-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.feed-right{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* tasks */
+.tfbar{display:flex;gap:6px;margin:var(--sp-3) 0;flex-wrap:wrap}
+.tfbtn{border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:inherit;font-size:var(--fs-sm);padding:8px 14px;border-radius:var(--r-pill);cursor:pointer}
+.tfbtn.on{background:var(--royal-500);border-color:transparent;color:#fff}
+.tb-count{font-family:var(--font-num);font-size:var(--fs-xs);opacity:.8}
+.tlist{display:flex;flex-direction:column;gap:8px}
+.titem{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.titem.ch{display:none}
+.titem.ch.open{display:flex}
+.titem-t{display:flex;flex-direction:column;gap:3px}
+.titem-t b{font-size:var(--fs-body)}
+.titem-t a{color:var(--royal-400);word-break:break-all}
+.tmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--text-2)}
+.tmeta .sep{width:1px;height:14px;background:var(--line)}
+.tmeta .tiny.er{color:var(--danger)}
+.titem-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.titem-a .subform{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tgroup{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin-bottom:var(--sp-3);background:var(--surface)}
+.tg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tg-h b{font-size:var(--fs-body)}
+.tgroup .titem{margin-bottom:8px}
+
+/* log */
+.log-wrap{display:flex;flex-direction:column;gap:var(--sp-3)}
+.log-day{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:10px 14px}
+.log-dh{font-size:var(--fs-xs);color:var(--muted);font-weight:700;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.log-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2)}
+.log-item:last-child{border-bottom:0}
+.log-main{display:flex;flex-direction:column;min-width:0}
+.log-main b{font-size:var(--fs-sm)}
+.log-side{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-3)}
+.form-card{background:var(--surface)}
+
+@media (max-width:900px){
+  .two-col{grid-template-columns:1fr!important}
+  .att-row{grid-template-columns:1fr;gap:8px;padding:12px 4px}
+  .segbar{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .segbtn{padding:9px 4px;text-align:center}
+  .sc-head h1{font-size:24px}
+  .sc-acts{width:100%}
+  .datechip{flex:1;justify-content:center}
+  .prev-kpis{grid-template-columns:repeat(3,1fr)}
+  .log-side{margin-inline-start:0;width:100%;justify-content:flex-start}
+  .log-item{flex-wrap:wrap}
+  .sticky-bar{border-radius:var(--r-md);padding:10px 12px}
+  .sticky-bar .btn{width:100%}
+  .ev-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -1136,7 +1263,7 @@ window.addEventListener('popstate',()=>{const st=history.state&&history.state.ta
 $('out').onclick=async()=>{await sb.auth.signOut();me=null;cfg=null;msg='';banner='';tfilter='all';mf={team:'',st:''};editId=null;mview=null;delId=null;tab='mem';show()};
 const _demo=(new URLSearchParams(location.search).get('demo')||'');
 $('app').innerHTML='<div class="boot"><div class="ring"></div><span>جارٍ التحميل…</span></div>';
-if(!_demo)boot();
+;
 
 </script>
 <script>
@@ -1320,13 +1447,14 @@ let DEMO=false;
 const DEMO_ROLE=(new URLSearchParams(location.search).get('demo')||'').toLowerCase();
 function demoData(role){
   const TEAMSX=['HR','CPT','PT','PRC','OLT','FU'];
-  const names=[['منير محمد','admin','HR',0,0],['إسلام سيد','lead','PT',14,6],['شهد إبراهيم','lead','PRC',12,4],
-    ['چنة وليد','lead','CPT',11,3],['عبدالرحمن فتحي','lead','OLT',10,2],['فارس منصور','lead','FU',13,5],
-    ['أحمد زيزو','member','HR',9,1],['مريم حسن','member','HR',12,2],['يوسف عادل','member','CPT',6,0],
-    ['سلمى نبيل','member','PT',4,0],['كريم مصطفى','member','OLT',2,0],['ندى سمير','member','PRC',7,1],
-    ['عمر خالد','member','FU',5,0],['هبة رضا','member','CPT',1,0],['مصطفى جميل','member','HR',8,1],
-    ['آلاء محمود','member','PT',3,0],['طارق عبدالله','member','OLT',11,2],['رنا فؤاد','member','PRC',0,0],
-    ['باسم عاطف','member','FU',6,1],['سارة عمرو','member','HR',10,2]];
+  /* بيانات تجريبية بالكامل — أسماء منسوخة الهوية، مش أعضاء حقيقيين */
+  const names=[['مدير النظام','admin','HR',0,0],['قائد ١','lead','PT',14,6],['قائدة ٢','lead','PRC',12,4],
+    ['قائدة ٣','lead','CPT',11,3],['قائد ٤','lead','OLT',10,2],['قائد ٥','lead','FU',13,5],
+    ['عضو ٠١','member','HR',9,1],['عضو ٠٢','member','HR',12,2],['عضو ٠٣','member','CPT',6,0],
+    ['عضو ٠٤','member','PT',4,0],['عضو ٠٥','member','OLT',2,0],['عضو ٠٦','member','PRC',7,1],
+    ['عضو ٠٧','member','FU',5,0],['عضو ٠٨','member','CPT',1,0],['عضو ٠٩','member','HR',8,1],
+    ['عضو ١٠','member','PT',3,0],['عضو ١١','member','OLT',11,2],['عضو ١٢','member','PRC',0,0],
+    ['عضو ١٣','member','FU',6,1],['عضو ١٤','member','HR',10,2]];
   const pts=names.map((n,i)=>({id:'demo'+i,name:n[0],member_no:'M'+String(i+1).padStart(3,'0'),role:n[1],
     teams:[n[2]],team:n[2],lead_of:n[1]==='lead'?n[2]:null,status:(i===10?'suspended':'active'),
     commitment:n[3],achievement:n[4],counted:true}));
@@ -1357,8 +1485,8 @@ function demoData(role){
   }
   const logRows=[
     {id:'l1',action:'اعتماد مهمة',target:'تصميم بوست الحملة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*2).toISOString()},
-    {id:'l2',action:'تسجيل نقاط',target:'مريم حسن — حضور جلسة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*5).toISOString()},
-    {id:'l3',action:'إضافة عضو',target:'سارة عمرو (M020)',actor_id:'demo0',created_at:new Date(Date.now()-36e5*26).toISOString()},
+    {id:'l2',action:'تسجيل نقاط',target:'عضو ٠٢ — حضور جلسة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*5).toISOString()},
+    {id:'l3',action:'إضافة عضو',target:'عضو ١٤ (M020)',actor_id:'demo0',created_at:new Date(Date.now()-36e5*26).toISOString()},
     {id:'l4',action:'اعتماد جماعي',target:'تجهيز محتوى الأسبوع الرابع',actor_id:'demo0',created_at:new Date(Date.now()-36e5*30).toISOString()},
     {id:'l5',action:'تغيير الإعدادات',target:'إعدادات النقاط والحدود',actor_id:'demo0',created_at:new Date(Date.now()-36e5*52).toISOString()},
     {id:'l6',action:'حذف حدث',target:'e42',actor_id:'demo0',created_at:new Date(Date.now()-36e5*70).toISOString()}
@@ -1473,7 +1601,7 @@ function show(){
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
-  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:()=>themeCard()+admSet()}
+  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:admSet}
     :role==='lead'?{home:leadHome,mine:myTasksCard,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
@@ -1806,6 +1934,28 @@ function memberHome(){
   </div>`;
 }
 
+
+/* ---------------- preview gate (no real data without ?demo=) ---------------- */
+function gateScreen(){
+  return `<div class="login-wrap"><div class="login-card fade-up" style="max-width:520px">
+    <div class="mark">${svg('shield')}</div>
+    <h1>معاينة DOSERA HR</h1>
+    <div class="sub">نسخة معاينة للتصميم الجديد — منفصلة تمامًا عن الموقع الرسمي</div>
+    <div class="card" style="margin:18px 0;padding:14px;background:var(--gold-bg);border-color:transparent">
+      <div style="font-size:13px;line-height:1.7;color:var(--text-2)">
+        كل البيانات هنا <b>تجريبية ومنسوخة الهوية</b>. المعاينة مش بتتصل بحسابات أو بيانات حقيقية،
+        وأي إجراء فيها مش بيأثر على أي عضو.
+      </div>
+    </div>
+    <div class="login-alt" style="flex-direction:column;gap:10px">
+      <a class="btn gold block" href="?demo=admin">${svg('shield')} معاينة المسؤول</a>
+      <a class="btn g block" href="?demo=lead">${svg('users')} معاينة قائد الفريق</a>
+      <a class="btn g block" href="?demo=member">${svg('mark')} معاينة العضو</a>
+    </div>
+    <div class="login-foot">التصميم الجديد لسه تحت المراجعة — الموقع الرسمي شغال زي ما هو.</div>
+  </div></div>`;
+}
+
 /* ---------------- boot wiring ---------------- */
 (function init(){
   applyTheme();applyLang();
@@ -1822,6 +1972,12 @@ function memberHome(){
     me=d.me;cfg=d.cfg;pts=d.pts;evs=d.evs;tasks=d.tasks;logRows=d.logRows;
     tab=(location.hash||'').replace('#','')||'home';loading=false;netErr=false;
     setTimeout(show,0);
+  }else{
+    document.getElementById('sidebar').hidden=true;
+    document.getElementById('topbar').hidden=true;
+    document.getElementById('out').hidden=true;
+    document.getElementById('who').hidden=true;
+    document.getElementById('app').innerHTML=gateScreen();
   }
 })();
 
@@ -2093,6 +2249,343 @@ function wireMembers(){
     });
   }
 }
+
+/* =====================================================================
+   DOSERA HR — screens layer (stage 3)
+   Premium renderers for: attendance, points, tasks (admin/lead/member),
+   activity log, settings. Reuses the app's existing ids + acts{} so the
+   data logic, RLS and permissions stay exactly as they were.
+   ===================================================================== */
+
+let ADDSEL={mid:null,ev:'attend'};
+let ATTST={};
+
+/* ---------- small pieces ---------- */
+function sHead(title,sub,right){
+  return `<div class="sc-head"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="sc-acts">${right||''}</div></div>`;
+}
+function stChip(st){
+  const map={prog:'info',review:'warn',done:'ok',blocked:'er',cancel:'er',nostart:''};
+  return `<span class="chip ${map[st]||''}">${esc(TST[st]||st)}</span>`;
+}
+function prChip(p){
+  const map={urg:'er',high:'warn',med:'info',low:''};
+  return `<span class="chip ${map[p]||''}">${esc(PRI[p]||p)}</span>`;
+}
+function avatarOf(p,cls){return `<span class="avatar ${cls||'sm'}">${esc(ini2(p&&p.name))}</span>`}
+function relTime(iso){
+  if(!iso)return '';
+  const d=new Date(iso),now=new Date(),m=Math.round((now-d)/60000);
+  if(m<1)return 'الآن';if(m<60)return 'قبل '+m+' دقيقة';
+  const h=Math.round(m/60);if(h<24)return 'قبل '+h+' ساعة';
+  const dd=Math.round(h/24);if(dd<7)return 'قبل '+dd+' يوم';
+  return dateShort(iso);
+}
+function dateShort(iso){
+  const d=new Date(iso);if(isNaN(d))return String(iso||'');
+  return d.toLocaleDateString(LANG==='en'?'en-GB':'ar-EG',{day:'numeric',month:'short'});
+}
+
+/* ---------- attendance ---------- */
+function attRow(p){
+  const cur=ATTST[p.id]||'present';
+  return `<div class="att-row">
+    <div class="att-who">${avatarOf(p)}<span class="att-nm"><b>${esc(p.name)}</b><span class="mono">${esc(p.member_no)}</span></span></div>
+    <span class="chip team">${esc((p.teams||[]).join(' + ')||'—')}</span>
+    <div class="segbar" data-att="${p.id}">
+      ${ATT.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}">${x}</button>`).join('')}
+    </div>
+    <select id="a_${p.id}" class="sr" aria-label="${esc(p.name)}">${ATT.map(([k,x])=>`<option value="${k}"${k===cur?' selected':''}>${x}</option>`).join('')}</select>
+  </div>`;
+}
+function admAtt(){
+  const list=cnt();
+  const teams=[...new Set(list.flatMap(p=>p.teams&&p.teams.length?p.teams:[p.team||'—']))];
+  const groups=teams.map(tm=>{
+    const rows=list.filter(p=>(p.teams&&p.teams.length?p.teams:[p.team]).includes(tm));
+    if(!rows.length)return '';
+    return `<div class="att-group"><div class="att-gh"><span class="chip team">${esc(tm)}</span><span class="muted">${rows.length}</span></div>${rows.map(attRow).join('')}</div>`;
+  }).join('');
+  return sHead('حضور جلسة','سجّل حضور كل الأعضاء في جلسة واحدة. التاريخ بيتحدد في السيرفر.',
+    `<span class="datechip">${svg('cal')} ${dateShort(new Date().toISOString())}</span>
+     <button class="btn g s" data-bulk="present">${svg('check')} الكل حاضر</button>
+     <button class="btn g s" data-bulk="absent">${svg('x')} الكل غايب</button>`)
+  +`<div class="card">
+      <div class="row">
+        <div class="grow"><label>ملاحظة تتضاف للكل (اختياري)</label><input id="an" placeholder="مثال: جلسة الأسبوع الرابع"></div>
+        <div class="legend-row">${ATT.map(([k,x])=>`<span class="legend-dot ${k}"></span><span class="muted tiny">${x}</span>`).join('')}</div>
+      </div>
+      <div class="att-sum" id="attSum"></div>
+    </div>
+    <div class="card">${groups}</div>
+    <div class="sticky-bar"><div class="sb-info" id="sbInfo"></div><button class="btn gold" data-do="saveatt">${svg('check')} تسجيل الحضور للكل</button></div>`;
+}
+
+/* ---------- points ---------- */
+function pointsPrev(){
+  const p=pts.find(x=>x.id===ADDSEL.mid)||cnt()[0];
+  const ev=EV.find(e=>e[0]===ADDSEL.ev)||EV[0];
+  if(!p||!ev)return '';
+  const d=cfg.vals[ev[0]]||0, before=p.commitment+p.achievement;
+  const afterC=p.commitment+(ev[2]==='C'?d:0), afterA=p.achievement+(ev[2]==='A'?d:0);
+  const w0=wst(p.commitment), w1=wst(afterC);
+  return `<div class="prev">
+    <div class="prev-h">${avatarOf(p)}<span><b>${esc(p.name)}</b><span class="muted tiny">${esc(p.member_no)} · ${esc((p.teams||[]).join(' + '))}</span></span></div>
+    <div class="prev-kpis">
+      <div><span class="muted tiny">قبل</span><b>${before}</b></div>
+      <div><span class="muted tiny">التغيير</span><b class="${d<0?'er':'ok'}">${d>0?'+':''}${d}</b></div>
+      <div><span class="muted tiny">بعد</span><b>${before+d}</b></div>
+    </div>
+    <div class="prev-foot"><span class="chip ${w1[0]==='ok'?'ok':w1[0]==='review'?'er':'warn'}">${w0[1]} → ${w1[1]}</span>
+      <span class="muted tiny">${ev[2]==='A'?'نقاط إنجاز':'نقاط التزام'}</span></div>
+  </div>`;
+}
+function admAdd(){
+  const list=cnt();
+  if(!ADDSEL.mid)ADDSEL.mid=(list[0]||{}).id;
+  const sel=ADDSEL.mid;
+  return sHead('تسجيل نقاط','اختار العضو ونوع الحدث. النقاط بتتحسب من قيم الأحداث في الإعدادات.','')
+  +`<div class="two-col">
+    <div class="card">
+      <div class="fld"><label>العضو</label>
+        <div class="field-search">${svg('users')}<input id="pmq" placeholder="ابحث بالاسم أو رقم العضو…"></div>
+        <div class="pick-list" id="pickList">
+          ${list.map(p=>`<button type="button" class="pick-row${p.id===sel?' on':''}" data-mid="${p.id}">${avatarOf(p)}<span class="pick-nm"><b>${esc(p.name)}</b><span class="muted tiny">${esc(p.member_no)} · ${esc((p.teams||[]).join(' + '))}</span></span><span class="pick-pts">${p.commitment+p.achievement}</span></button>`).join('')}
+        </div>
+        <select id="pm" class="sr">${list.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('')}</select>
+      </div>
+      <div class="fld"><label>نوع الحدث</label>
+        <div class="ev-grid">
+          ${EV.map(([k,l,cat])=>{const d=cfg.vals[k]||0;return `<button type="button" class="ev-chip${k===ADDSEL.ev?' on':''}" data-ev="${k}"><span>${esc(l)}</span><b class="${d<0?'er':'ok'}">${d>0?'+':''}${d}</b><i>${cat==='A'?'إنجاز':'التزام'}</i></button>`}).join('')}
+        </div>
+        <select id="pe" class="sr">${EV.map(([k,l])=>`<option value="${k}"${k===ADDSEL.ev?' selected':''}>${l}</option>`).join('')}</select>
+      </div>
+      <div class="row">
+        <div><label>التاريخ</label><input id="pd" type="date" value="${today()}"></div>
+        <div class="grow"><label>ملاحظة (اختياري)</label><input id="pn" placeholder="سبب التسجيل"></div>
+      </div>
+      <div id="prevBox">${pointsPrev()}</div>
+      <button class="btn gold block" data-do="addp">${svg('plus')} تسجيل النقاط</button>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>آخر الأحداث</h2><span class="muted tiny">${evs.length} حدث</span></div>
+      <div class="feed">
+        ${evs.slice(0,40).map(e=>{const p=pts.find(x=>x.id===e.member_id)||{};
+          return `<div class="feed-item"><span class="feed-ico ${e.pts<0?'er':'ok'}">${svg(e.pts<0?'alert':'check')}</span>
+            <div class="feed-main"><b>${esc(nm(e.member_id))}</b><span class="muted tiny">${esc(e.label)}${e.note?' · '+esc(e.note):''}</span></div>
+            <div class="feed-right"><span class="chip ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span><span class="muted tiny">${esc(e.date||'')}</span>
+            <button class="iconbtn" data-do="delev" data-id="${e.id}" aria-label="حذف">${svg('x')}</button></div></div>`}).join('')||`<div class="empty">${svg('clock')}<b>مفيش أحداث</b><span>أول حدث تسجله هيتكتب هنا.</span></div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- tasks ---------- */
+function taskMeta(t){
+  const p=pts.find(x=>x.id===t.assignee);
+  return `<div class="tmeta">${p?avatarOf(p):'<span class="avatar sm">—</span>'}<span class="tiny">${esc(p?p.name:'بدون مسؤول')}</span>
+    <span class="sep"></span><span class="tiny ${late(t)?'er':''}">${esc(t.due||'بدون ديدلاين')}${late(t)?' · متأخر':''}</span>
+    ${prChip(t.pri)}${stChip(t.status)}</div>`;
+}
+function subForm(t){
+  if(['done','cancel'].includes(t.status))return '';
+  return `<div class="subform"><input id="l${t.id}" placeholder="لينك التسليم https://…"><input id="n${t.id}" placeholder="ملاحظة (اختياري)"><input id="f${t.id}" type="file" multiple>
+    <button class="btn s" data-do="sub" data-id="${t.id}">${t.status==='review'?'تعديل التسليم':'تسليم'}</button></div>`;
+}
+function taskItem(t,mode){
+  const mine=t.assignee===me.id;
+  return `<div class="titem${t.group_id?' ch g-'+t.group_id:''}">
+    <div class="titem-t"><b>${esc(t.title)}</b>${t.link?`<a class="tiny" href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a>`:''}${filesHtml(t)?`<div class="tiny">${filesHtml(t)}</div>`:''}</div>
+    ${taskMeta(t)}
+    <div class="titem-a">
+      ${mine?subForm(t):''}
+      ${mode!=='member'&&t.status==='review'&&!mine?`<button class="btn s gold" data-do="ok" data-id="${t.id}">${svg('check')} اعتماد + نقاط</button><button class="btn s g" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}
+      ${mine&&t.status==='review'?'<span class="tiny muted">مينفعش تعتمد مهمتك — لازم مسؤول تاني.</span>':''}
+      ${mode==='admin'?`<button class="iconbtn" data-do="deltk" data-id="${t.id}" aria-label="حذف">${svg('x')}</button>`:''}
+    </div>
+  </div>`;
+}
+function groupHead(rows){
+  const done=rows.filter(t=>['review','done'].includes(t.status)).length;
+  const pct=Math.round(done/rows.length*100);
+  return `<div class="tgroup"><div class="tg-h"><b>${esc(rows[0].title)}</b><span class="chip info">جماعي</span>
+    <span class="tiny muted">${gsum({rows})}</span>
+    <div class="bar sm"><i style="width:${pct}%"></i></div>
+    <button class="btn s g" data-do="tg" data-g="${rows[0].group_id}">فتح/قفل</button>
+    ${rows.some(t=>t.status==='review')?`<button class="btn s gold" data-do="okg" data-g="${rows[0].group_id}">اعتماد كل اللي سلّم</button>`:''}</div>
+    ${rows.map(t=>taskItem(t,'admin')).join('')}</div>`;
+}
+function taskList(list,mode){
+  return units(list).map(u=>u.gid?groupHead(u.rows):taskItem(u.row,mode)).join('')
+    || `<div class="card"><div class="empty">${svg('tasks')}<b>مفيش مهام في الفلتر ده</b><span>غيّر الفلتر أو ضيف مهمة جديدة.</span></div></div>`;
+}
+function tfBar(scope){
+  const rev=tasks.filter(t=>t.status==='review').length;
+  const mineN=tasks.filter(t=>t.assignee===me.id).length;
+  const cur=typeof tfilter==='string'?tfilter:'all';
+  const b=(k,l,n)=>`<button class="tfbtn${cur===k?' on':''}" data-tf="${k}">${l}${n!=null?` <span class="tb-count">${n}</span>`:''}</button>`;
+  return `<div class="tfbar">${b('all','كل المهام',tasks.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}</div>`;
+}
+function taskForm(scope){
+  const teams=scope==='lead'?(me.lead_of?[me.lead_of]:[]):TEAMS;
+  return `<div class="card form-card"><div class="card-h"><h2>مهمة جديدة</h2><span class="muted tiny">${scope==='lead'?'لفريقك بس':'اختار الفريق أو عضو معين'}</span></div>
+    <div class="row">
+      <div class="grow"><label>العنوان</label><input id="tt" placeholder="اكتب عنوان المهمة"></div>
+      <div><label>المستهدف</label><select id="tg"><option value="all" selected>كل الفرق</option><option value="team">فريق معين</option><option value="one">عضو معين</option></select></div>
+      <div id="tgt"><label>الفريق</label><select id="tm"${scope==='lead'&&me.lead_of?' disabled':''}>${teams.map(t=>`<option>${t}</option>`).join('')||'<option value="">بدون فريق</option>'}</select></div>
+      <div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+      <div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div>
+      <div><label>الديدلاين</label><input id="td" type="date"></div>
+      <button class="btn gold" data-do="addt">${svg('plus')} إضافة</button>
+    </div>
+    ${scope==='lead'?'<div class="note mt">القائد بيضيف مهام لفريقه بس. اعتماد المهام وتسجيل النقاط للأدمن.</div>':''}
+  </div>`;
+}
+function admTask(){
+  const open=tasks.filter(t=>!['done','cancel'].includes(t.status)).length;
+  const rev=tasks.filter(t=>t.status==='review').length;
+  const over=tasks.filter(late).length;
+  const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
+    :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
+  return sHead('المهام','إنشاء، متابعة، واعتماد التسليمات.','')
+  +`<div class="statstrip">${[['المهام المفتوحة',open,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['متأخرة',over,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +taskForm('admin')+tfBar('admin')+taskList(list,'admin');
+}
+function leadTask(){
+  const rev=tasks.filter(t=>t.status==='review').length;
+  const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
+    :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
+  return sHead('مهام الفريق','مهام فريق '+(me.lead_of||'')+' — إنشاء ومتابعة.','')
+  +`<div class="statstrip">${[['مهام الفريق',tasks.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['متأخرة',tasks.filter(late).length,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +taskForm('lead')+tfBar('lead')+taskList(list,'lead');
+}
+function myTasksCard(){
+  const mine=tasks.filter(t=>t.assignee===me.id);
+  const open=mine.filter(t=>!['done','cancel'].includes(t.status));
+  return `<div class="card"><div class="card-h"><h2>مهامي</h2><span class="muted tiny">${open.length} مفتوحة من ${mine.length}</span></div>
+    ${mine.length?`<div class="tlist">${mine.map(t=>taskItem(t,'member')).join('')}</div>`
+      :`<div class="empty">${svg('tasks')}<b>مفيش مهام</b><span>المهام اللي بتتسند لك هتظهر هنا.</span></div>`}</div>`;
+}
+
+/* ---------- activity log ---------- */
+function logTone(action){
+  if(/حذف/.test(action))return 'er';
+  if(/اعتماد/.test(action))return 'ok';
+  if(/نقاط|حضور/.test(action))return 'info';
+  if(/إعدادات/.test(action))return 'warn';
+  return '';
+}
+function admLog(){
+  const rows=logRows||[];
+  const byDay={};
+  rows.forEach(r=>{const d=(r.created_at||'').slice(0,10);(byDay[d]=byDay[d]||[]).push(r)});
+  const days=Object.keys(byDay).sort().reverse();
+  return sHead('السجل','كل العمليات الإدارية — مين عمل إيه وامتى.','')
+  +`<div class="card"><div class="field-search">${svg('clock')}<input id="logq" placeholder="ابحث في السجل…"></div></div>
+    <div class="log-wrap" id="logWrap">
+    ${days.map(d=>`<div class="log-day"><div class="log-dh">${dateShort(d)}</div>
+      ${byDay[d].map(r=>`<div class="log-item" data-log>
+        <span class="feed-ico ${logTone(r.action)}">${svg('dot')}</span>
+        <div class="log-main"><b>${esc(r.action)}</b><span class="muted tiny">${esc(r.target||'')}</span></div>
+        <div class="log-side"><span class="chip ${logTone(r.action)}">${esc(r.action)}</span>
+          <span class="muted tiny">${esc(nm(r.actor_id))} · ${relTime(r.created_at)}</span></div>
+      </div>`).join('')}</div>`).join('')||`<div class="card"><div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div></div>`}
+    </div>`;
+}
+
+/* ---------- settings ---------- */
+function admSet(){
+  const f=[['start','نقاط البداية'],['w1','حد إنذار أول'],['w2','حد إنذار ثانٍ'],['rev','حد المراجعة'],['lead','حد القيادة'],['cap','سقف الالتزام (0 = بدون سقف)']];
+  return sHead('الإعدادات','المظهر، حدود الإنذار، وقيم الأحداث.','')
+  +themeCard()
+  +`<div class="two-col">
+    <div class="card"><div class="card-h"><h2>حدود النقاط</h2><span class="muted tiny">بتتحفظ في جدول settings</span></div>
+      <div class="set-grid">${f.map(([k,l])=>`<div class="fld"><label>${l}</label><input id="st_${k}" type="number" value="${cfg[k]}"></div>`).join('')}</div>
+      <div class="note mt">أي تغيير هنا بيغيّر حساب نقاط وأوضاع كل الأعضاء فورًا.</div></div>
+    <div class="card"><div class="card-h"><h2>قيم الأحداث</h2><span class="muted tiny">نقاط كل حدث</span></div>
+      <div class="set-grid">${EV.map(e=>`<div class="fld"><label>${esc(e[1])}</label><input id="sv_${e[0]}" type="number" value="${cfg.vals[e[0]]}"></div>`).join('')}</div></div>
+  </div>
+  <div class="sticky-bar"><div class="sb-info muted tiny">التغييرات بتأثر على كل الأعضاء فورًا.</div><button class="btn gold" data-do="saveset">${svg('check')} حفظ الإعدادات</button></div>`;
+}
+
+/* ---------- delegated wiring ---------- */
+function attCounts(){
+  const list=cnt();
+  const c={present:0,excused:0,absent:0,late:0};
+  list.forEach(p=>{const v=ATTST[p.id]||'present';c[v]=(c[v]||0)+1});
+  const sum=Object.entries(c).map(([k,n])=>`<span class="asum"><b>${n}</b> ${ATT.find(a=>a[0]===k)[1]}</span>`).join('');
+  const s=document.getElementById('attSum');if(s)s.innerHTML=sum;
+  const b=document.getElementById('sbInfo');if(b)b.innerHTML=`${list.length} عضو · ${c.absent+c.late} محتاجين متابعة`;
+}
+function syncPrev(){
+  const box=document.getElementById('prevBox');if(box)box.innerHTML=pointsPrev();
+}
+document.addEventListener('click',e=>{
+  const seg=e.target.closest('.segbtn');
+  if(seg){
+    const g=seg.parentElement,mid=g.dataset.att,v=seg.dataset.v;
+    g.querySelectorAll('.segbtn').forEach(b=>b.classList.toggle('on',b===seg));
+    ATTST[mid]=v;
+    const sel=document.getElementById('a_'+mid);if(sel)sel.value=v;
+    attCounts();return;
+  }
+  const bulk=e.target.closest('[data-bulk]');
+  if(bulk){
+    const v=bulk.dataset.bulk;
+    document.querySelectorAll('.segbar').forEach(g=>{
+      const mid=g.dataset.att;ATTST[mid]=v;
+      g.querySelectorAll('.segbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+      const sel=document.getElementById('a_'+mid);if(sel)sel.value=v;
+    });
+    attCounts();return;
+  }
+  const pick=e.target.closest('.pick-row');
+  if(pick){
+    ADDSEL.mid=pick.dataset.mid;
+    document.querySelectorAll('.pick-row').forEach(b=>b.classList.toggle('on',b===pick));
+    const sel=document.getElementById('pm');if(sel)sel.value=ADDSEL.mid;
+    syncPrev();return;
+  }
+  const evc=e.target.closest('.ev-chip');
+  if(evc){
+    ADDSEL.ev=evc.dataset.ev;
+    document.querySelectorAll('.ev-chip').forEach(b=>b.classList.toggle('on',b===evc));
+    const sel=document.getElementById('pe');if(sel)sel.value=ADDSEL.ev;
+    syncPrev();return;
+  }
+  const tf=e.target.closest('[data-tf]');
+  if(tf){tfilter=tf.dataset.tf;show();return}
+  const grp=e.target.closest('.tgroup');
+  if(grp&&e.target.closest('.tg-h')&&!e.target.closest('button')){/* no-op */}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='pmq'){
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.pick-row').forEach(b=>{
+      const txt=b.textContent.toLowerCase();b.style.display=(!q||txt.includes(q))?'':'none';
+    });
+  }
+  if(e.target.id==='logq'){
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('[data-log]').forEach(r=>{
+      r.style.display=(!q||r.textContent.toLowerCase().includes(q))?'':'none';
+    });
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='pm'){ADDSEL.mid=e.target.value;syncPrev()}
+  if(e.target.id==='pe'){ADDSEL.ev=e.target.value;syncPrev()}
+});
+/* paint view-local summaries right after each render */
+(function(){
+  const orig=show;
+  show=function(){
+    const r=orig.apply(this,arguments);
+    if(document.getElementById('attSum'))attCounts();
+    if(document.getElementById('prevBox'))syncPrev();
+    return r;
+  };
+})();
 
 </script>
 </body>
