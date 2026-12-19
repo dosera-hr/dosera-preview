@@ -2606,6 +2606,7 @@ function sessStatusOf(list,pid){
   return e.type==='attend'?'present':e.type==='absent'?'absent':e.type==='late'?'late':e.type==='excused'?'excused':null;
 }
 function sessTitle(s){return (s&&s.title)||(LANG==='en'?'Untitled meeting':'جلسة بدون عنوان')}
+function teamOf(p){return (p&&p.teams&&p.teams.length)?p.teams[0]:((p&&p.team)||'—')}
 
 function admAtt(){
   if(ATTVIEW.mode==='new')return attNew();
@@ -2658,9 +2659,9 @@ function attList(){
 
 function attNew(){
   const list=cnt();
-  const teams=[...new Set(list.flatMap(p=>p.teams&&p.teams.length?p.teams:[p.team||'—']))];
+  const teams=[...new Set(list.map(teamOf))];
   const groups=teams.map(tm=>{
-    const rows=list.filter(p=>(p.teams&&p.teams.length?p.teams:[p.team]).includes(tm));
+    const rows=list.filter(p=>teamOf(p)===tm);
     if(!rows.length)return '';
     return `<div class="att-group"><div class="att-gh"><span class="chip team">${esc(tm)}</span><span class="muted">${rows.length}</span></div>${rows.map(attRow).join('')}</div>`;
   }).join('');
@@ -2695,9 +2696,9 @@ function attDetail(){
   const total=Object.values(c).reduce((a,b)=>a+b,0);
   const rate=total?Math.round(c.present*100/total):0;
   const members=cnt();
-  const teams=[...new Set(members.flatMap(p=>p.teams&&p.teams.length?p.teams:[p.team||'—']))];
+  const teams=[...new Set(members.map(teamOf))];
   const groups=teams.map(tm=>{
-    const rows=members.filter(p=>(p.teams&&p.teams.length?p.teams:[p.team]).includes(tm));
+    const rows=members.filter(p=>teamOf(p)===tm);
     if(!rows.length)return '';
     const body=rows.map(p=>{
       const st=sessStatusOf(list,p.id);
