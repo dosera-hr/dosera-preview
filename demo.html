@@ -1264,16 +1264,14 @@ function setTab(k,push){tab=k;tfilter='all';mview=null;editId=null;delId=null;ba
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t,true)});
 window.addEventListener('popstate',()=>{const st=history.state&&history.state.tab;const k=st||(location.hash||'').replace('#','');if(k&&k!==tab){tab=k;tfilter='all';mview=null;editId=null;delId=null;banner='';msg='';show()}});
 $('out').onclick=async()=>{await sb.auth.signOut();me=null;cfg=null;msg='';banner='';tfilter='all';mf={team:'',st:''};editId=null;mview=null;delId=null;tab='mem';show()};
-const _demo=(new URLSearchParams(location.search).get('demo')||'');
 $('app').innerHTML='<div class="boot"><div class="ring"></div><span>جارٍ التحميل…</span></div>';
-;
 
 </script>
 <script>
 /* =====================================================================
    DOSERA HR — UI layer v1 (Dark Premium preview)
    Adds: shell renderer, design-system components, dashboards, charts,
-         theme + language switch, toasts, demo mode.
+         theme + language switch, toasts.
    No data logic here: everything reads the existing app state
    (me / cfg / pts / evs / tasks / logRows) and the existing acts{}.
    ===================================================================== */
