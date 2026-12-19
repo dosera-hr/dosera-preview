@@ -1399,7 +1399,7 @@ function show(){
     :role==='lead'?{home:leadHome,mine:myTasksCard,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
-  A.innerHTML=(errHtml||'')+(msg?`<div class="card" style="border-color:rgba(255,107,107,.3);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px">${esc(msg)}</div>`:'')+(views[tab]?views[tab]():'');
+  A.innerHTML=(pendingBar?pendingBar():'')+(errHtml||'')+(msg?`<div class="card" style="border-color:rgba(255,107,107,.3);background:var(--danger-bg);color:var(--danger);padding:12px 14px;font-size:13px">${esc(msg)}</div>`:'')+(views[tab]?views[tab]():'');
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
