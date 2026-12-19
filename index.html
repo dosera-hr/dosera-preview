@@ -1870,7 +1870,7 @@ function show(){
   const tabs=ROLE_TABS[role];
   if(!tabs.some(x=>x[0]===tab))tab='home';
   const pend=tabs.map(([k,l,ic])=>{
-    const n=k==='tsk'?tasks.filter(t=>t.status==='review').length:0;
+    const n=k==='tsk'?tasks.filter(t=>t.status==='review'&&(!isLead()||t.team===me.lead_of)).length:0;
     return `<button data-t="${k}" class="${k===tab?'on':''}" title="${l}">${svg(ic)}<span class="lbl">${l}</span>${n?`<span class="cnt">${n}</span>`:''}</button>`;
   }).join('');
   N.innerHTML=pend;N.hidden=false;
@@ -2155,8 +2155,9 @@ function leadHome(){
   const w2=members.filter(p=>wst(p.commitment)[0]==='w2').length;
   const rv=members.filter(p=>wst(p.commitment)[0]==='review').length;
   const ok=members.filter(p=>wst(p.commitment)[0]==='ok').length;
-  const rev=tasks.filter(t=>t.status==='review');
-  const lateT=tasks.filter(late);
+  const myT=tasks.filter(t=>t.team===team);
+  const rev=myT.filter(t=>t.status==='review');
+  const lateT=myT.filter(late);
   const series=activitySeries(14);
   const todayTxt=dateLine();
   return `<div class="dash">
@@ -2176,7 +2177,7 @@ function leadHome(){
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">أعضاء فريقي</span><span class="kpi-ico">${svg('users')}</span></div><div class="kpi-val num">${members.length}</div><div class="kpi-foot"><span>${LANG==='en'?'Team ':'فريق '}${esc(team)}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">إنذارات</span><span class="kpi-ico warn">${svg('alert')}</span></div><div class="kpi-val num">${w1+w2}</div><div class="kpi-foot"><span>أول ${w1} · ثاني ${w2} · مراجعة ${rv}</span></div></div>
       <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">تحت المراجعة</span><span class="kpi-ico gold">${svg('tasks')}</span></div><div class="kpi-val num">${rev.length}</div><div class="kpi-foot"><span>تسليم مستني قرار</span></div></div>
-      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">مهام متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div><div class="kpi-val num">${lateT.length}</div><div class="kpi-foot"><span>من ${tasks.length} مهمة</span></div></div>
+      <div class="card kpi"><div class="kpi-top"><span class="kpi-lbl">مهام متأخرة</span><span class="kpi-ico danger">${svg('clock')}</span></div><div class="kpi-val num">${lateT.length}</div><div class="kpi-foot"><span>من ${myT.length} مهمة</span></div></div>
     </div>
     <div class="card fade-up" style="--i:2"><div class="card-h"><div><h2>نشاط النقاط</h2><div class="sub">آخر ١٤ يوم — نشاط فريقك</div></div>
       <div class="card-tools"><span class="b royal no-dot">التزام</span><span class="b gold no-dot">إنجاز</span></div></div>${barChart(series)}</div>
@@ -2868,13 +2869,14 @@ function taskList(list,mode){
   return units(list).map(u=>u.gid?groupHead(u.rows,mode):taskItem(u.row,mode)).join('')
     || `<div class="card"><div class="empty">${svg('tasks')}<b>مفيش مهام في الفلتر ده</b><span>غيّر الفلتر أو ضيف مهمة جديدة.</span></div></div>`;
 }
-function tfBar(scope){
-  const rev=tasks.filter(t=>t.status==='review').length;
-  const pre=tasks.filter(t=>t.status==='preapproved').length;
-  const mineN=tasks.filter(t=>t.assignee===me.id).length;
+function tfBar(scope,list){
+  const src=Array.isArray(list)?list:tasks;
+  const rev=src.filter(t=>t.status==='review').length;
+  const pre=src.filter(t=>t.status==='preapproved').length;
+  const mineN=src.filter(t=>t.assignee===me.id).length;
   const cur=typeof tfilter==='string'?tfilter:'all';
   const b=(k,l,n)=>`<button class="tfbtn${cur===k?' on':''}" data-tf="${k}">${l}${n!=null?` <span class="tb-count">${n}</span>`:''}</button>`;
-  return `<div class="tfbar">${b('all','كل المهام',tasks.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}${scope==='admin'?b('preapp','مستنية الاعتماد النهائي',pre):''}</div>`;
+  return `<div class="tfbar">${b('all','كل المهام',src.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}${scope==='admin'?b('preapp','مستنية الاعتماد النهائي',pre):''}</div>`;
 }
 function taskForm(scope){
   const teams=scope==='lead'?(me.lead_of?[me.lead_of]:[]):TEAMS;
@@ -2904,13 +2906,15 @@ function admTask(){
   +taskForm('admin')+tfBar('admin')+taskList(list,'admin');
 }
 function leadTask(){
-  const rev=tasks.filter(t=>t.status==='review').length;
-  const pre=tasks.filter(t=>t.status==='preapproved').length;
-  const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
-    :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
+  const team=me.lead_of||'';
+  const myT=tasks.filter(t=>t.team===team);
+  const rev=myT.filter(t=>t.status==='review').length;
+  const pre=myT.filter(t=>t.status==='preapproved').length;
+  const list=typeof tfilter==='string'&&tfilter==='review'?myT.filter(t=>t.status==='review')
+    :tfilter==='mine'?myT.filter(t=>t.assignee===me.id):myT;
   return sHead('مهام الفريق',(LANG==='en'?'Team '+(me.lead_of||'')+' tasks — create and track.':'مهام فريق '+(me.lead_of||'')+' — إنشاء ومتابعة.'),'')
-  +`<div class="statstrip">${[['مهام الفريق',tasks.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['معتمد مبدئيًا',pre,'shield','warn'],['متأخرة',tasks.filter(late).length,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
-  +taskForm('lead')+tfBar('lead')+taskList(list,'lead');
+  +`<div class="statstrip">${[['مهام الفريق',myT.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['معتمد مبدئيًا',pre,'shield','warn'],['متأخرة',myT.filter(late).length,'alert','danger'],['مكتملة',myT.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +taskForm('lead')+tfBar('lead',myT)+taskList(list,'lead');
 }
 function myTasksCard(){
   const mine=tasks.filter(t=>t.assignee===me.id);
