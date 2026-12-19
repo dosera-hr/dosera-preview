@@ -1,6 +1,6 @@
 /* DOSERA HR app-shell service worker.
    Caches the shell only. Never caches API/Supabase responses. */
-const CACHE = 'dosera-shell-v2';
+const CACHE = 'dosera-shell-v3';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png',
   './icons/icon-512-maskable.png', './icons/apple-touch-icon.png',
