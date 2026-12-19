@@ -1432,8 +1432,8 @@ function translateDom(root){
     if(!out)for(const [re,fn] of PATTERNS){const m=key.match(re);if(m){out=fn(...m);break}}
     if(out)n.nodeValue=raw.replace(key,out);
   });
-  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
-    ['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&DICT[v.trim()])el.setAttribute(a,DICT[v.trim()])});
+  root.querySelectorAll('[placeholder],[title],[aria-label],[data-l]').forEach(el=>{
+    ['placeholder','title','aria-label','data-l'].forEach(a=>{const v=el.getAttribute(a);if(v&&DICT[v.trim()])el.setAttribute(a,DICT[v.trim()])});
   });
 }
 
@@ -2396,7 +2396,7 @@ function admAdd(){
 function taskMeta(t){
   const p=pts.find(x=>x.id===t.assignee);
   return `<div class="tmeta">${p?avatarOf(p):'<span class="avatar sm">—</span>'}<span class="tiny">${esc(p?p.name:'بدون مسؤول')}</span>
-    <span class="sep"></span><span class="tiny ${late(t)?'er':''}">${esc(t.due||'بدون ديدلاين')}${late(t)?' · متأخر':''}</span>
+    <span class="sep"></span><span class="tiny ${late(t)?'er':''}">${esc(t.due||(LANG==='en'?'No due date':'بدون ديدلاين'))}${late(t)?' · متأخر':''}</span>
     ${prChip(t.pri)}${stChip(t.status)}</div>`;
 }
 function subForm(t){
@@ -2744,6 +2744,25 @@ Object.assign(DICT,{'تسجيل نقاط':'Log points'});
 Object.assign(DICT,{'افتح التسليمات':'Open submissions','افتح الأعضاء':'Open members','تحت المراجعة':'In review','ملغي':'Cancelled'});
 PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي): (\d+)$/,(m,a,b)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+': '+b)]);
 PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي):$/,(m,a)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+':')]);
+
+/* ---------- round 9: remaining UI copy, table labels, system messages ---------- */
+Object.assign(DICT,{
+  'جرّب تغيّر الفريق أو الوضع أو كلمة البحث.':'Try a different team, status or search.',
+  'بدون مسؤول':'No assignee','بدون ديدلاين':'No due date','بدون فريق':'No team',
+  'اتأكد إن schema.sql اتشغّل.':'Make sure schema.sql has run.',
+  'اتنسخ الكود.':'Code copied.',
+  'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.':"Couldn't reach the server. Check your connection and try again.",
+  'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'Could not refresh from the server. What you see below is the last known copy and may be out of date.',
+  'مفيش مهام مفتوحة':'No open tasks','مفيش إعدادات':'No settings',
+  'مفيش مهام مسندة للعضو ده.':'No tasks assigned to this member.',
+  'مفيش أي حدث نقاط مسجل للعضو ده.':'No point events recorded for this member.',
+  'إضافة وتوليد الكود':'Add and generate code',
+  'مش مسموح تغيّر دورك أو حالتك انت نفسك — عشان محدش يقفل على نفسه.':"You can't change your own role or status, so nobody locks themselves out.",
+  'التبديل للوضع الغامق':'Switch to dark theme','التبديل للوضع الفاتح':'Switch to light theme',
+  'فاتح':'Light','صفر':'0','وضع المعاينة: التعديلات متعطلة.':'Preview mode: editing is disabled.',
+  'الرقم':'ID','الاسم':'Name','ملاحظة':'Note','الملاحظات':'Notes','الوضع':'Status',
+  'الطريق للقيادة':'Path to lead','مفتوحة من':'open of'
+});
 
 </script>
 </body>
