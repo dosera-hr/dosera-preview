@@ -905,14 +905,43 @@ img,svg,canvas{max-width:100%}
   main#app{padding-block-end:calc(72px + env(safe-area-inset-bottom))}
   .sticky-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* ---- confirm modal + undo bar ---- */
+.cfm-bd{position:fixed;inset:0;z-index:120;background:rgba(4,8,16,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;animation:cfmIn .16s var(--ease)}
+@keyframes cfmIn{from{opacity:0}to{opacity:1}}
+.cfm{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 20px 16px;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+.cfm h3{margin:0 0 10px;font-size:var(--fs-h2);color:var(--text)}
+.cfm-b{margin:0 0 18px;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--muted)}
+.cfm-f{display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+.cfm-f .btn{min-width:112px}
+.btn.danger-t{color:var(--danger);border-color:rgba(255,107,107,.45);background:var(--danger-bg)}
+.btn.danger-t:hover{background:rgba(255,107,107,.18)}
+.undobar{position:fixed;inset-inline:0;bottom:0;z-index:110;display:flex;align-items:center;gap:12px;justify-content:center;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface-glass);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);box-shadow:0 -12px 40px -24px rgba(0,0,0,.7);animation:ubIn .22s var(--ease)}
+@keyframes ubIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.undobar.out{animation:ubOut .2s var(--ease) forwards}
+@keyframes ubOut{to{transform:translateY(14px);opacity:0}}
+.ub-t{font-size:var(--fs-sm);color:var(--text)}
+.ub-b{border:1px solid rgba(216,178,106,.5);background:var(--gold-bg);color:var(--gold);font:inherit;font-weight:700;
+  padding:7px 16px;border-radius:var(--r-pill);cursor:pointer}
+.ub-b:hover{background:rgba(216,178,106,.2)}
+.ub-p{position:absolute;inset-inline-start:0;bottom:0;height:2px;width:100%;background:var(--gold);transform-origin:right;animation:ubP 5s linear forwards;opacity:.55}
+@keyframes ubP{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:520px){.cfm-f{flex-direction:column-reverse}.cfm-f .btn{width:100%}}
+
+.brand-logo{height:42px;width:auto;max-width:100%;display:block}
+@media (max-width:820px){.brand-logo{height:36px}}
+@media (max-width:380px){.brand-logo{height:32px}}
+.login-logo{height:104px;width:auto;display:block;margin:0 auto 14px}
+@media (max-width:380px){.login-logo{height:86px}}
 </style>
 </head>
 <body>
 <div id="shell">
   <aside id="sidebar">
     <div class="brand">
-      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 21h10"/><path d="M9 3h6"/></svg></div>
-      <div class="brand-txt"><b>DOSERA HR</b><span>People &amp; Teams</span></div>
+      <img class="brand-logo" src="logo-horizontal.png" alt="DOSERA HR" width="276" height="48" decoding="async">
     </div>
     <div class="side-sec">القائمة</div>
     <nav id="nav" hidden></nav>
@@ -1107,7 +1136,7 @@ async function approveTask(t){
   }
   pendDone(form,p.id);
   const d=r.data||{};
-  return{ok:true,already:d.status==='already',rows:d.points_rows||0,ontime:!!d.ontime};
+  return{ok:true,already:d.status==='already',rows:d.points_rows||0,ontime:!!d.ontime,req:p.id};
 }
 function logTable(rows){
   if(!rows.length)return EMPTY('مفيش عمليات مسجلة','أي عملية إدارية هتتسجل هنا أول ما تحصل.');
@@ -1177,7 +1206,14 @@ const acts={
     if(r.error){msg=/different payload|conflict/i.test(r.error.message)?'المفتاح ده اتستخدم قبل كده لعملية تانية. جرّب تاني بعد ما تتأكد.':('فشل: '+r.error.message);return show()}
     pendDone('points',p.id);
     await log('تسجيل نقاط',nm(mid)+' — '+e[1],{member:mid,type:k,pts:cfg.vals[k]});
+    const evId=(r.data&&r.data.event_id)||null;
+    const dup=(r.data&&r.data.status==='already');
     banner=(r.data&&r.data.status==='already')?'العملية دي كانت متسجلة قبل كده، مفيش تكرار.':('تم تسجيل النقاط لـ'+nm(mid)+'.');
+    if(evId&&!dup&&typeof undoBar==='function')undoBar('اتسجلت نقاط لـ'+nm(mid)+' ('+e[1]+').',async()=>{
+      const d=await sb.from('events').delete().eq('id',evId).select('id');
+      if(d.error){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
+      await load();show();toast('اترجع: النقاط اتشالت.','ok');
+    });
     msg='';await load();show()},
   delev:async b=>{const r=await sb.from('events').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'events',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف حدث',b.dataset.id,{event:b.dataset.id});banner='تم حذف الحدث.';msg='';await load();show()},
   addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}const mode=v('tg')||'all';const picked=pts.find(p=>p.id===v('tw'));const team=(mode==='one')?(((picked&&picked.teams)||[])[0]||null):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
@@ -1219,6 +1255,13 @@ const acts={
     await log('اعتماد مهمة',t.title,{task:t.id,assignee:t.assignee});
     msg='';
     banner=r.already?'المهمة كان معتمد قبل كده، مفيش نقاط جديدة.':('تم اعتماد المهمة واتحسبت نقاطها ('+(r.rows||0)+' صف).');
+    if(!r.already&&r.req&&typeof undoBar==='function'){const tid=t.id,req=r.req;
+      undoBar('اتعمدت المهمة واتحسبت نقاطها.',async()=>{
+        const del=await sb.from('events').delete().eq('request_id',req).select('id');
+        const back=await sb.from('tasks').update({status:'review',awarded:false}).eq('id',tid).select('id');
+        if(del.error||back.error||!(back.data||[]).length){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
+        await load();show();toast('اترجع: المهمة رجعت للمراجعة والنقاط اتشالت.','ok');
+      });}
     await load();show()},
   okg:async b=>{const g=b.dataset.g;
     const rows=tasks.filter(t=>t.group_id===g&&t.status==='review');
@@ -1260,6 +1303,12 @@ const acts={
     const d=r.data||{};
     const det=(d.already_today_detail||[]).map(x=>x&&x.label?x.label:(x&&x.type)||'').filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
     banner=`اتسجل حضور ${d.inserted||0} عضو بتاريخ ${d.date||today()}`+((d.already_today||d.already_sent)?` · ${(d.already_today||0)+(d.already_sent||0)} كانوا متسجلين قبل كده`+(det?` (الحالة المسجّلة: ${det} — لو دي غلط، امسح الصف من آخر الأحداث وأعد التسجيل)`:'') :'')+'.';
+    const ins=d.inserted||0;
+    if(ins>0&&typeof undoBar==='function')undoBar('اتسجل حضور '+ins+' عضو.',async()=>{
+      const del=await sb.from('events').delete().eq('request_id',p.id).select('id');
+      if(del.error){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
+      await load();show();toast('اترجع: تسجيل الحضور اتشال.','ok');
+    });
     msg=''; await load(); show();
   },
   csv:()=>dlCSV(),
@@ -1501,6 +1550,55 @@ function toast(text,type){
   return el;
 }
 
+/* ---------------- confirm modal + undo bar ---------------- */
+function askConfirm(o){
+  return new Promise(res=>{
+    const wrap=document.createElement('div');
+    wrap.className='cfm-bd';
+    wrap.innerHTML='<div class="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmT"><h3 id="cfmT"></h3><p class="cfm-b"></p><div class="cfm-f"><button type="button" class="btn g" data-x="0">إلغاء</button><button type="button" class="btn g" data-x="1"></button></div></div>';
+    wrap.querySelector('h3').textContent=o.title||'تأكيد';
+    wrap.querySelector('.cfm-b').textContent=o.body||'';
+    const main=wrap.querySelector('[data-x="1"]');
+    main.textContent=o.label||'تأكيد';
+    if(o.danger)main.classList.add('danger-t');
+    document.body.appendChild(wrap);
+    const done=v=>{document.removeEventListener('keydown',key);wrap.remove();res(v)};
+    const key=e=>{if(e.key==='Escape')done(false)};
+    document.addEventListener('keydown',key);
+    wrap.addEventListener('mousedown',e=>{if(e.target===wrap)done(false)});
+    wrap.querySelector('[data-x="0"]').onclick=()=>done(false);
+    main.onclick=()=>done(true);
+    setTimeout(()=>{try{wrap.querySelector('[data-x="0"]').focus()}catch(e){}},30);
+  });
+}
+let UNDO_TIMER=null;
+function undoBar(text,fn){
+  const old=document.getElementById('undobar');if(old)old.remove();
+  if(UNDO_TIMER){clearTimeout(UNDO_TIMER);UNDO_TIMER=null}
+  const el=document.createElement('div');
+  el.id='undobar';el.className='undobar';el.setAttribute('role','status');
+  el.innerHTML='<span class="ub-t"></span><button type="button" class="ub-b">رجّع</button><i class="ub-p"></i>';
+  el.querySelector('.ub-t').textContent=text;
+  document.body.appendChild(el);
+  const close=()=>{if(UNDO_TIMER){clearTimeout(UNDO_TIMER);UNDO_TIMER=null}if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),200)};
+  el.querySelector('.ub-b').onclick=async()=>{close();try{await fn()}catch(e){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err')}};
+  UNDO_TIMER=setTimeout(close,5000);
+}
+const CFM={
+  confirmdel:b=>{const p=pts.find(x=>x.member_no===b.dataset.no);const who=p?p.name+' ('+p.member_no+')':('العضو '+b.dataset.no);
+    return{title:'تأكيد حذف العضو',danger:true,label:'احذف نهائيًا',
+      body:'هيتحذف نهائيًا: '+who+' — الحساب والكود وكل أحداث النقاط وكل التسليمات. الخطوة دي مش بترجع.'}},
+  deltk:b=>{const t=tasks.find(x=>x.id===b.dataset.id);
+    return{title:'تأكيد حذف المهمة',danger:true,label:'احذف نهائيًا',
+      body:'هتتحذف المهمة'+(t?' "'+t.title+'"':'')+' نهائيًا مع تسليماتها، ومش هترجع.'}},
+  delev:b=>({title:'تأكيد حذف الحدث',danger:true,label:'احذف نهائيًا',
+    body:'هيتحذف حدث النقاط ده نهائيًا من سجل العضو، والنقاط هتتخصم من رصيده. الخطوة دي مش بترجع.'}),
+  resetcode:b=>({title:'تأكيد تغيير الكود',danger:true,label:'غيّر الكود',
+    body:'هيتولّد كود جديد للعضو '+b.dataset.no+'، والكود القديم هيتلغى فورًا ومش هيعرف يدخل بيه. الكود الجديد يظهر مرة واحدة.'}),
+  savemem:b=>{const p=pts.find(x=>x.id===editId);
+    return{title:'تأكيد تغيير بيانات العضو',danger:true,label:'احفظ التغييرات',
+      body:'هيتغيّر فريق أو دور'+(p?' '+p.name:' العضو')+' وده بيغيّر صلاحياته على النظام فورًا.'}}
+};
 /* ---------------- demo mode ---------------- */
 let DEMO=false;
 const DEMO_ROLE=(new URLSearchParams(location.search).get('demo')||'').toLowerCase();
@@ -1663,6 +1761,12 @@ function show(){
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
     if(DEMO){toast(LANG==='en'?'Preview mode: editing is disabled.':'وضع المعاينة: التعديلات متعطلة.','info');return}
+    const doName=b.dataset.do;
+    if(CFM[doName]&&b.dataset.confirmed!=='1'){
+      const ok=await askConfirm(CFM[doName](b));
+      if(!ok){toast(LANG==='en'?'Cancelled. Nothing was changed.':'اتلغى. مفيش أي تغيير اتحفظ.','info');return}
+      b.dataset.confirmed='1';
+    }
     if(b.dataset.busy)return;b.dataset.busy='1';b.setAttribute('aria-busy','true');b.disabled=true;
     try{await acts[b.dataset.do](b)}finally{if(document.body.contains(b)){b.disabled=false;b.removeAttribute('aria-busy');delete b.dataset.busy}}
   });
