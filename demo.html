@@ -1613,7 +1613,7 @@ function show(){
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
-    if(DEMO){toast('وضع المعاينة: التعديلات متعطلة.','info');return}
+    if(DEMO){toast(LANG==='en'?'Preview mode: editing is disabled.':'وضع المعاينة: التعديلات متعطلة.','info');return}
     if(b.dataset.busy)return;b.dataset.busy='1';b.setAttribute('aria-busy','true');b.disabled=true;
     try{await acts[b.dataset.do](b)}finally{if(document.body.contains(b)){b.disabled=false;b.removeAttribute('aria-busy');delete b.dataset.busy}}
   });
