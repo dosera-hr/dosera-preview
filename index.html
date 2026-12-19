@@ -746,6 +746,7 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
 .chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .chip.er,.chip.danger{background:var(--danger-bg);color:var(--danger);border-color:transparent}
 .chip.info{background:var(--royal-bg);color:var(--royal-300);border-color:transparent}
+.chip.gold{background:var(--gold-bg);color:var(--gold-500);border-color:transparent}
 .chip.team{background:var(--surface-3);color:var(--text-2);border-color:transparent}
 html[data-theme="light"] .chip.info{color:var(--royal-600)}
 .bar.sm{height:6px;flex:1;min-width:60px}
@@ -1024,7 +1025,7 @@ const SUPABASE_URL='https://kknjprizwdqarmjgybhw.supabase.co', SUPABASE_ANON_KEY
 // ============================================================================================================
 const TEAMS=['HR','CPT','PT','PRC','OLT','FU','SPCT'];
 const EV=[['attend','حضور جلسة','C'],['absent','غياب بدون عذر','C'],['late','تأخير متكرر','C'],['minor','مخالفة سلوكية بسيطة','C'],['major','مخالفة كبيرة','C'],['submit','تسليم مهمة','A'],['ontime','تسليم في الميعاد (إضافي)','A'],['init','مبادرة أو مساعدة خاصة','A'],['event','تنظيم فعالية','A']];
-const TST={nostart:'لم يبدأ',prog:'جاري',review:'تحت المراجعة',done:'تم',blocked:'معطّل',cancel:'ملغي'},PRI={low:'منخفضة',med:'متوسطة',high:'عالية',urg:'عاجلة'};
+const TST={nostart:'لم يبدأ',prog:'جاري',review:'تحت المراجعة',preapproved:'معتمد مبدئيًا',done:'تم',blocked:'معطّل',cancel:'ملغي'},PRI={low:'منخفضة',med:'متوسطة',high:'عالية',urg:'عاجلة'};
 const STP={active:'نشط',suspended:'موقوف'};
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const ICON={
@@ -1040,7 +1041,7 @@ const ICON={
 };
 let loading=false, netErr=false;
 let me=null,cfg=null,pts=[],evs=[],tasks=[],tab='mem',msg='',banner='';
-let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[];
+let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}},isAdmin=()=>me?.role==='admin',isLead=()=>me?.role==='lead',v=id=>$(id)?.value;
 const validTab=k=>isAdmin()?['home','mem','att','add','mine','tsk','log','set'].includes(k):isLead()?['home','mine','mem','tsk'].includes(k):['home','mine'].includes(k);
@@ -1162,6 +1163,7 @@ async function pendRetryAll(){
       if(rec.form==='points') r=await sb.rpc('add_points',args);
       else if(rec.form==='attendance') r=await sb.rpc('record_attendance',args);
       else if(rec.form.startsWith('approve:')) r=await sb.rpc('approve_task_atomic',args);
+      else if(rec.form.startsWith('lead:')) r=await sb.rpc('lead_review_task',args);
       else { pendDone(rec.form,rec.id); continue; }
       if(r.error){ fail++; } else { pendDone(rec.form,rec.id); ok++; }
     }catch(e){ fail++; }
@@ -1199,6 +1201,23 @@ async function approveTask(t){
   pendDone(form,p.id);
   const d=r.data||{};
   return{ok:true,already:d.status==='already',rows:d.points_rows||0,ontime:!!d.ontime,req:p.id};
+}
+async function leadReview(t,decision,note){
+  if(t.assignee===me.id)return{err:"مينفعش تعمل اعتماد مبدئي لمهمتك، خلي مسؤول تاني يبص عليها."};
+  const form='lead:'+decision+':'+t.id, payload={p_task:t.id,p_decision:decision,p_note:note||null};
+  const p=pendStart(form,payload);
+  const r=await sb.rpc('lead_review_task',{...payload,p_request:p.id});
+  if(r.error){
+    const m=String(r.error.message||'');
+    if(/different payload|conflict/i.test(m))return{err:"المفتاح ده اتستخدم قبل كده لعملية تانية."};
+    if(/not in review/i.test(m))return{err:"المهمة مش في حالة مراجعة."};
+    if(/not found/i.test(m))return{err:"المهمة مش موجودة، أو اتحذفت قبل كده."};
+    if(/self|own task/i.test(m))return{err:"مينفعش تعمل اعتماد مبدئي لمهمتك."};
+    if(/not allowed|permission|denied|policy/i.test(m))return{err:"مش من حقك تعمل اعتماد مبدئي للمهمة دي."};
+    return{err:"فشل: "+m};
+  }
+  pendDone(form,p.id);
+  return{ok:true,req:p.id};
 }
 function logTable(rows){
   if(!rows.length)return EMPTY('مفيش عمليات مسجلة','أي عملية إدارية هتتسجل هنا أول ما تحصل.');
@@ -1281,6 +1300,23 @@ const acts={
   addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}const mode=v('tg')||'all';const picked=pts.find(p=>p.id===v('tw'));const team=(mode==='one')?(((picked&&picked.teams)||[])[0]||null):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
   tg:b=>{document.querySelectorAll('.ch.g-'+b.dataset.g).forEach(r=>r.classList.toggle('open'))},
   deltk:async b=>{const r=await sb.from('tasks').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف مهمة',b.dataset.id,{task:b.dataset.id});banner='اتحذف المهمة.';msg='';await load();show()},
+  lpre:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);
+    if(!t){msg='المهمة مش موجودة، أو اتحذفت قبل كده. حدّث الصفحة وجرّب تاني.';return show()}
+    const r=await leadReview(t,'preapprove','');
+    if(r.err){msg=r.err;await load();return show()}
+    await log('اعتماد مبدئي',t.title,{task:t.id,assignee:t.assignee});
+    msg='';banner='اتعمل اعتماد مبدئي. المهمة مستنية الاعتماد النهائي من الإدارة.';await load();show()},
+  lretform:b=>{LRET={id:b.dataset.id};banner='';msg='';show()},
+  lretcancel:()=>{LRET={id:null};show()},
+  lret:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);
+    if(!t){msg='المهمة مش موجودة، أو اتحذفت قبل كده.';return show()}
+    const note=(v('lrn'+b.dataset.id)||'').trim();
+    const r=await leadReview(t,'return',note);
+    if(r.err){msg=r.err;await load();return show()}
+    await log('إرجاع للعضو',t.title,{task:t.id,assignee:t.assignee,note:note||null});
+    LRET={id:null};msg='';
+    banner=note?('رجعت المهمة للعضو مع ملاحظتك: '+note):'رجعت المهمة للعضو عشان يعدّل التسليم.';
+    await load();show()},
   back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت المهمة للتعديل.';msg='';await load();show()},
   sub:async b=>{
     const id=b.dataset.id;
@@ -1731,6 +1767,11 @@ function demoData(role){
     tasks.push({id:'t'+i,title:titles[i%titles.length],team:p.teams[0],assignee:p.id,pri:['low','med','high','urg'][Math.floor(rnd()*4)],
       due:due.toLocaleDateString('en-CA'),status:st,group_id:i<4?'g1':null,file_paths:[],link:''});
   }
+  /* demo tasks for the lead pre-approval flow (fixed, so the flow is visible) */
+  const dd=n=>new Date(Date.now()+n*864e5).toLocaleDateString('en-CA');
+  tasks.push({id:'tp1',title:'تقرير حضور شهر ديسمبر',team:'PT',assignee:'demo9',pri:'high',due:dd(3),status:'review',group_id:null,file_paths:[],link:'https://drive.google.com/file/d/demo-review'},
+    {id:'tp2',title:'تصميم بوست الحملة',team:'PT',assignee:'demo15',pri:'med',due:dd(5),status:'preapproved',group_id:null,file_paths:[],link:'https://drive.google.com/file/d/demo-pre'},
+    {id:'tp3',title:'تحديث بيانات الفرق',team:'PT',assignee:'demo9',pri:'low',due:dd(8),status:'prog',group_id:null,file_paths:[],link:''});
   const logRows=[
     {id:'l1',action:'اعتماد مهمة',target:'تصميم بوست الحملة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*2).toISOString()},
     {id:'l2',action:'تسجيل نقاط',target:'عضو ٠٢ — حضور جلسة',actor_id:'demo0',created_at:new Date(Date.now()-36e5*5).toISOString()},
@@ -1851,7 +1892,7 @@ function show(){
   if(banner){toast(banner,'ok');banner=''}
   if(msg)toast(msg,'err');
   A.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
-    const READONLY_DO={opensess:1,attback:1,newatt:1,tf_all:1,tf_rev:1,goreview:1};
+    const READONLY_DO={opensess:1,attback:1,newatt:1,tf_all:1,tf_rev:1,goreview:1,lpre:1,lretform:1,lretcancel:1,lret:1};
     if(DEMO&&!READONLY_DO[b.dataset.do]){toast(LANG==='en'?'Preview mode: editing is disabled.':'وضع المعاينة: التعديلات متعطلة.','info');return}
     const doName=b.dataset.do;
     if(CFM[doName]&&b.dataset.confirmed!=='1'){
@@ -2176,7 +2217,7 @@ function memberHome(){
       ${openMine.length?`<div class="feed">${openMine.slice(0,4).map(t=>`<div class="feed-item">
         <span class="feed-ico">${svg('mark')}</span>
         <span class="feed-main"><b>${esc(t.title)}</b><span>${esc(t.due||t.deadline||'')}</span></span>
-        <span class="b ${t.status==='review'?'gold':late(t)?'er':'ok'}">${t.status==='review'?(LANG==='en'?'In review':'تحت المراجعة'):late(t)?(LANG==='en'?'Late':'متأخر'):(LANG==='en'?'Open':'مفتوحة')}</span>
+        <span class="b ${t.status==='review'||t.status==='preapproved'?'gold':late(t)?'er':'ok'}">${t.status==='review'?(LANG==='en'?'In review':'تحت المراجعة'):t.status==='preapproved'?(LANG==='en'?'Pre-approved':'معتمد مبدئيًا'):late(t)?(LANG==='en'?'Late':'متأخر'):(LANG==='en'?'Open':'مفتوحة')}</span>
       </div>`).join('')}</div>`
       :`<div class="empty">${svg('check')}<b>${LANG==='en'?'No open tasks':'مفيش مهام مفتوحة'}</b><span>${LANG==='en'?'Tasks assigned to you will appear here.':'المهام اللي بتتسند لك هتظهر هنا.'}</span></div>`}
     </div>
@@ -2537,7 +2578,7 @@ function sHead(title,sub,right){
   return `<div class="sc-head"><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="sc-acts">${right||''}</div></div>`;
 }
 function stChip(st){
-  const map={prog:'info',review:'warn',done:'ok',blocked:'er',cancel:'er',nostart:''};
+  const map={prog:'info',review:'warn',preapproved:'gold',done:'ok',blocked:'er',cancel:'er',nostart:''};
   return `<span class="chip ${map[st]||''}">${esc(TST[st]||st)}</span>`;
 }
 function prChip(p){
@@ -2803,32 +2844,36 @@ function taskItem(t,mode){
     ${taskMeta(t)}
     <div class="titem-a">
       ${mine?subForm(t):''}
-      ${mode!=='member'&&t.status==='review'&&!mine?`<button class="btn s gold" data-do="ok" data-id="${t.id}">${svg('check')} اعتماد + نقاط</button><button class="btn s g" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}
+      ${mode==='admin'&&['review','preapproved'].includes(t.status)&&!mine?`<button class="btn s gold" data-do="ok" data-id="${t.id}">${svg('check')} اعتماد + نقاط</button><button class="btn s g" data-do="back" data-id="${t.id}">رجوع للتعديل</button>`:''}
+      ${mode==='lead'&&t.status==='review'&&!mine&&LRET.id!==t.id?`<button class="btn s gold" data-do="lpre" data-id="${t.id}">${svg('check')} اعتماد مبدئي</button><button class="btn s g" data-do="lretform" data-id="${t.id}">إرجاع للعضو</button>`:''}
+      ${mode==='lead'&&t.status==='review'&&!mine&&LRET.id===t.id?`<div class="subform"><input id="lrn${t.id}" placeholder="ملاحظة للعضو (اختياري)" autofocus><button class="btn s g" data-do="lret" data-id="${t.id}">تأكيد الإرجاع</button><button class="btn s" data-do="lretcancel">إلغاء</button></div>`:''}
+      ${mode==='lead'&&t.status==='preapproved'?`<span class="tiny muted">معتمد مبدئيًا — مستنية الاعتماد النهائي من الإدارة.</span>`:''}
       ${mine&&t.status==='review'?'<span class="tiny muted">مينفعش تعتمد مهمتك — لازم مسؤول تاني.</span>':''}
       ${mode==='admin'?`<button class="iconbtn" data-do="deltk" data-id="${t.id}" aria-label="حذف">${svg('x')}</button>`:''}
     </div>
   </div>`;
 }
-function groupHead(rows){
-  const done=rows.filter(t=>['review','done'].includes(t.status)).length;
+function groupHead(rows,mode){
+  const done=rows.filter(t=>['review','preapproved','done'].includes(t.status)).length;
   const pct=Math.round(done/rows.length*100);
   return `<div class="tgroup"><div class="tg-h"><b>${esc(rows[0].title)}</b><span class="chip info">جماعي</span>
     <span class="tiny muted">${gsum({rows})}</span>
     <div class="bar sm"><i style="width:${pct}%"></i></div>
     <button class="btn s g" data-do="tg" data-g="${rows[0].group_id}">فتح/قفل</button>
-    ${rows.some(t=>t.status==='review')?`<button class="btn s gold" data-do="okg" data-g="${rows[0].group_id}">اعتماد كل اللي سلّم</button>`:''}</div>
-    ${rows.map(t=>taskItem(t,'admin')).join('')}</div>`;
+    ${mode==='admin'&&rows.some(t=>t.status==='review')?`<button class="btn s gold" data-do="okg" data-g="${rows[0].group_id}">اعتماد كل اللي سلّم</button>`:''}</div>
+    ${rows.map(t=>taskItem(t,mode)).join('')}</div>`;
 }
 function taskList(list,mode){
-  return units(list).map(u=>u.gid?groupHead(u.rows):taskItem(u.row,mode)).join('')
+  return units(list).map(u=>u.gid?groupHead(u.rows,mode):taskItem(u.row,mode)).join('')
     || `<div class="card"><div class="empty">${svg('tasks')}<b>مفيش مهام في الفلتر ده</b><span>غيّر الفلتر أو ضيف مهمة جديدة.</span></div></div>`;
 }
 function tfBar(scope){
   const rev=tasks.filter(t=>t.status==='review').length;
+  const pre=tasks.filter(t=>t.status==='preapproved').length;
   const mineN=tasks.filter(t=>t.assignee===me.id).length;
   const cur=typeof tfilter==='string'?tfilter:'all';
   const b=(k,l,n)=>`<button class="tfbtn${cur===k?' on':''}" data-tf="${k}">${l}${n!=null?` <span class="tb-count">${n}</span>`:''}</button>`;
-  return `<div class="tfbar">${b('all','كل المهام',tasks.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}</div>`;
+  return `<div class="tfbar">${b('all','كل المهام',tasks.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}${scope==='admin'?b('preapp','مستنية الاعتماد النهائي',pre):''}</div>`;
 }
 function taskForm(scope){
   const teams=scope==='lead'?(me.lead_of?[me.lead_of]:[]):TEAMS;
@@ -2848,19 +2893,22 @@ function taskForm(scope){
 function admTask(){
   const open=tasks.filter(t=>!['done','cancel'].includes(t.status)).length;
   const rev=tasks.filter(t=>t.status==='review').length;
+  const pre=tasks.filter(t=>t.status==='preapproved').length;
   const over=tasks.filter(late).length;
   const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
+    :tfilter==='preapp'?tasks.filter(t=>t.status==='preapproved')
     :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
   return sHead('المهام','إنشاء، متابعة، واعتماد التسليمات.','')
-  +`<div class="statstrip">${[['المهام المفتوحة',open,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['متأخرة',over,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +`<div class="statstrip">${[['المهام المفتوحة',open,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['مستنية اعتماد نهائي',pre,'shield','warn'],['متأخرة',over,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
   +taskForm('admin')+tfBar('admin')+taskList(list,'admin');
 }
 function leadTask(){
   const rev=tasks.filter(t=>t.status==='review').length;
+  const pre=tasks.filter(t=>t.status==='preapproved').length;
   const list=typeof tfilter==='string'&&tfilter==='review'?tasks.filter(t=>t.status==='review')
     :tfilter==='mine'?tasks.filter(t=>t.assignee===me.id):tasks;
   return sHead('مهام الفريق',(LANG==='en'?'Team '+(me.lead_of||'')+' tasks — create and track.':'مهام فريق '+(me.lead_of||'')+' — إنشاء ومتابعة.'),'')
-  +`<div class="statstrip">${[['مهام الفريق',tasks.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['متأخرة',tasks.filter(late).length,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +`<div class="statstrip">${[['مهام الفريق',tasks.length,'tasks',''],['تحت المراجعة',rev,'clock','warn'],['معتمد مبدئيًا',pre,'shield','warn'],['متأخرة',tasks.filter(late).length,'alert','danger'],['مكتملة',tasks.filter(t=>t.status==='done').length,'check','ok']].map(([l,n,i,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(i)}</span><div><b class="num">${n}</b><span>${l}</span></div></div>`).join('')}</div>`
   +taskForm('lead')+tfBar('lead')+taskList(list,'lead');
 }
 function myTasksCard(){
@@ -3127,6 +3175,14 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{
+  'اعتماد مبدئي':'Pre-approve','إرجاع للعضو':'Return to member','معتمد مبدئيًا':'Pre-approved',
+  'تأكيد الإرجاع':'Confirm return','ملاحظة للعضو (اختياري)':'Note for the member (optional)',
+  'مستنية الاعتماد النهائي':'Awaiting final approval','مستنية اعتماد نهائي':'Awaiting final approval',
+  'معتمد مبدئيًا — مستنية الاعتماد النهائي من الإدارة.':'Pre-approved — awaiting final approval from the admin.',
+  'اتعمل اعتماد مبدئي. المهمة مستنية الاعتماد النهائي من الإدارة.':'Pre-approved. The task is waiting for final approval from the admin.',
+  'رجعت المهمة للعضو عشان يعدّل التسليم.':'Task returned to the member to revise the submission.'
+});
 
 Object.assign(DICT,{'افتح التسليمات':'Open submissions','افتح الأعضاء':'Open members','تحت المراجعة':'In review','ملغي':'Cancelled'});
 PATTERNS.push([/^(لم يبدأ|جاري|تحت المراجعة|تم|معطّل|ملغي): (\d+)$/,(m,a,b)=>({ 'لم يبدأ':'Not started','جاري':'In progress','تحت المراجعة':'In review','تم':'Done','معطّل':'Blocked','ملغي':'Cancelled'}[a]+': '+b)]);
