@@ -1711,8 +1711,8 @@ function demoData(role){
     const id='sess'+i;
     const row={id,title:SESS_T[i],date:iso,present:0,absent:0,late:0,excused:0,total:0};
     pts.forEach((p,j)=>{
-      if((j+i)%9===6)return;
-      const st=(j+i)%11===4?'absent':((j+i)%7===3?'late':'attend');
+      if((j*3+i*5)%17===9)return;
+      const st=(j+i*2)%13===5?'absent':((j*2+i)%9===4?'late':'attend');
       evs.push({id:'se'+i+'_'+j,member_id:p.id,date:iso,
         label:st==='attend'?'حضور جلسة':st==='absent'?'غياب بدون عذر':'تأخير متكرر',
         cat:'C',pts:st==='attend'?1:-1,note:'',session_id:id,created_at:iso+'T19:00:00Z'});
@@ -2574,9 +2574,8 @@ var ATTVIEW=ATTVIEW||{mode:'list',id:null};
 const ATT3=[['present','حضر'],['absent','غياب'],['late','تأخير']];
 
 function attLbl(k){
-  const ar=(ATT.find(a=>a[0]===k)||[k,k])[1];
-  if(LANG!=='en')return ar;
-  return DICT[ar]||({'present':'Present','excused':'Excused','absent':'Absent','late':'Late'}[k])||ar;
+  if(LANG==='en')return ({present:'Present',excused:'Excused',absent:'Absent',late:'Late'}[k])||k;
+  return (ATT.find(a=>a[0]===k)||[k,k])[1];
 }
 function attChip(k){
   const cls={present:'ok',absent:'er',excused:'warn',late:'warn'}[k]||'';
