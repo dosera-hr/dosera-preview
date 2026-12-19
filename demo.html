@@ -1297,7 +1297,7 @@ const acts={
     });
     msg='';await load();show()},
   delev:async b=>{const r=await sb.from('events').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'events',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف حدث',b.dataset.id,{event:b.dataset.id});banner='تم حذف الحدث.';msg='';await load();show()},
-  addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}const mode=v('tg')||'all';const picked=pts.find(p=>p.id===v('tw'));const team=(mode==='one')?(((picked&&picked.teams)||[])[0]||null):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
+  addt:async()=>{const title=v('tt').trim();if(!title){msg='اكتب العنوان.';return show()}let mode=v('tg')||'all';if(isLead()&&mode==='all')mode='team';const picked=pts.find(p=>p.id===v('tw'));if(isLead()&&mode==='one'&&(!picked||!(picked.teams||[]).includes(me.lead_of))){msg='تقدر تسند المهمة لعضو من فريقك بس.';return show()}const team=(mode==='one')?((isLead()&&me.lead_of)?me.lead_of:(((picked&&picked.teams)||[])[0]||null)):((isLead()&&me.lead_of)?me.lead_of:(v('tm')||null));const pri=v('tp'),due=v('td')||null;const active=cnt().filter(p=>p.status!=='inactive');if(mode==='one'){return run(sb.from('tasks').insert({title,team,assignee:v('tw')||null,pri,due:due||null}))}const mem=mode==='all'?(isAdmin()?active:active.filter(p=>(p.teams||[]).includes(me.lead_of))):active.filter(p=>(p.teams||[]).includes(team));if(!mem.length){msg='مفيش أعضاء نشطين مطابقين للاختيار ده.';return show()}const gid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());return run(sb.from('tasks').insert(mem.map(p=>({title,team:team||(p.teams||[])[0]||null,assignee:p.id,pri,due:due||null,group_id:gid,status:'prog'}))))},
   tg:b=>{document.querySelectorAll('.ch.g-'+b.dataset.g).forEach(r=>r.classList.toggle('open'))},
   deltk:async b=>{const r=await sb.from('tasks').delete().eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تحذف');if(!c.ok){msg=c.msg;return show()}await log('حذف مهمة',b.dataset.id,{task:b.dataset.id});banner='اتحذف المهمة.';msg='';await load();show()},
   lpre:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);
@@ -2879,13 +2879,19 @@ function tfBar(scope,list){
   return `<div class="tfbar">${b('all','كل المهام',src.length)}${b('mine','مهامي',mineN)}${scope!=='member'?b('review','تحت المراجعة',rev):''}${scope==='admin'?b('preapp','مستنية الاعتماد النهائي',pre):''}</div>`;
 }
 function taskForm(scope){
-  const teams=scope==='lead'?(me.lead_of?[me.lead_of]:[]):TEAMS;
-  return `<div class="card form-card"><div class="card-h"><h2>مهمة جديدة</h2><span class="muted tiny">${scope==='lead'?'لفريقك بس':'اختار الفريق أو عضو معين'}</span></div>
+  const lead=scope==='lead';
+  const myTeam=me.lead_of||'';
+  const teams=lead?(myTeam?[myTeam]:[]):TEAMS;
+  const pool=lead?cnt().filter(p=>(p.teams||[]).includes(myTeam)):cnt();
+  const tgOpts=lead
+    ?`<option value="team" selected>فريقي</option><option value="one">عضو من فريقي</option>`
+    :`<option value="all" selected>كل الفرق</option><option value="team">فريق معين</option><option value="one">عضو معين</option>`;
+  return `<div class="card form-card"><div class="card-h"><h2>مهمة جديدة</h2><span class="muted tiny">${lead?'لفريقك بس':'اختار الفريق أو عضو معين'}</span></div>
     <div class="row">
       <div class="grow"><label>العنوان</label><input id="tt" placeholder="اكتب عنوان المهمة"></div>
-      <div><label>المستهدف</label><select id="tg"><option value="all" selected>كل الفرق</option><option value="team">فريق معين</option><option value="one">عضو معين</option></select></div>
-      <div id="tgt"><label>الفريق</label><select id="tm"${scope==='lead'&&me.lead_of?' disabled':''}>${teams.map(t=>`<option>${t}</option>`).join('')||'<option value="">بدون فريق</option>'}</select></div>
-      <div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${cnt().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+      <div><label>المستهدف</label><select id="tg">${tgOpts}</select></div>
+      <div id="tgt"><label>الفريق</label><select id="tm"${lead&&myTeam?' disabled':''}>${teams.map(t=>`<option>${t}</option>`).join('')||'<option value="">بدون فريق</option>'}</select></div>
+      <div id="tgm"><label>المسؤول</label><select id="tw"><option value="">— بدون —</option>${pool.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
       <div><label>الأولوية</label><select id="tp">${opt(PRI,'med')}</select></div>
       <div><label>الديدلاين</label><input id="td" type="date"></div>
       <button class="btn gold" data-do="addt">${svg('plus')} إضافة</button>
@@ -3180,6 +3186,8 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{'فريقي':'My team','عضو من فريقي':'A member of my team',
+  'تقدر تسند المهمة لعضو من فريقك بس.':'You can only assign tasks to a member of your own team.'});
 Object.assign(DICT,{
   'اعتماد مبدئي':'Pre-approve','إرجاع للعضو':'Return to member','معتمد مبدئيًا':'Pre-approved',
   'تأكيد الإرجاع':'Confirm return','ملاحظة للعضو (اختياري)':'Note for the member (optional)',
