@@ -1723,7 +1723,7 @@ function timeFmt(iso){
 function greeting(){
   const h=new Date().getHours();
   if(LANG==='en')return h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  return h<12?'صباح الخير':'مساء الخير';
+  return LANG==='en'?(h<12?'Good morning':'Good evening'):(h<12?'صباح الخير':'مساء الخير');
 }
 function hello(name){return greeting()+(LANG==='en'?', ':'، ')+name}
 function admHome(){
@@ -1927,7 +1927,15 @@ function memberHome(){
         ${barChart(series)}
       </div>
     </div>
-    <div class="card fade-up" style="--i:3"><div class="card-h"><div><h2>سجل نقاطي</h2><div class="sub">${evs.length} حدث</div></div></div>
+    <div class="card fade-up" style="--i:3"><div class="card-h"><div><h2>مهامي</h2><div class="sub">${openMine.length} مفتوحة من ${mine.length}</div></div></div>
+      ${openMine.length?`<div class="feed">${openMine.slice(0,4).map(t=>`<div class="feed-item">
+        <span class="feed-ico">${svg('mark')}</span>
+        <span class="feed-main"><b>${esc(t.title)}</b><span>${esc(t.due||t.deadline||'')}</span></span>
+        <span class="b ${t.status==='review'?'gold':late(t)?'er':'ok'}">${t.status==='review'?(LANG==='en'?'In review':'تحت المراجعة'):late(t)?(LANG==='en'?'Late':'متأخر'):(LANG==='en'?'Open':'مفتوحة')}</span>
+      </div>`).join('')}</div>`
+      :`<div class="empty">${svg('check')}<b>${LANG==='en'?'No open tasks':'مفيش مهام مفتوحة'}</b><span>${LANG==='en'?'Tasks assigned to you will appear here.':'المهام اللي بتتسند لك هتظهر هنا.'}</span></div>`}
+    </div>
+    <div class="card fade-up" style="--i:4"><div class="card-h"><div><h2>سجل نقاطي</h2><div class="sub">${evs.length} حدث</div></div></div>
       <div class="tw"><table><thead><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>
       ${evs.map(e=>`<tr><td data-l="التاريخ">${esc(e.date)}</td><td data-l="الحدث">${esc(e.label)}</td>
         <td data-l="النقاط"><span class="b ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span></td>
@@ -2280,9 +2288,10 @@ function avatarOf(p,cls){return `<span class="avatar ${cls||'sm'}">${esc(ini2(p&
 function relTime(iso){
   if(!iso)return '';
   const d=new Date(iso),now=new Date(),m=Math.round((now-d)/60000);
-  if(m<1)return 'الآن';if(m<60)return 'قبل '+m+' دقيقة';
-  const h=Math.round(m/60);if(h<24)return 'قبل '+h+' ساعة';
-  const dd=Math.round(h/24);if(dd<7)return 'قبل '+dd+' يوم';
+  const EN=LANG==='en';
+  if(m<1)return EN?'just now':'الآن';if(m<60)return EN?m+'m ago':'قبل '+m+' دقيقة';
+  const h=Math.round(m/60);if(h<24)return EN?h+'h ago':'قبل '+h+' ساعة';
+  const dd=Math.round(h/24);if(dd<7)return EN?dd+'d ago':'قبل '+dd+' يوم';
   return dateShort(iso);
 }
 function dateShort(iso){
@@ -2622,6 +2631,66 @@ Object.assign(DICT,{
   'مينفعش تعتمد مهمتك — لازم مسؤول تاني.':'You cannot approve your own task.',
   'ملاحظة (تتضاف للكل)':'Note (added to all)','تاريخ الجلسة':'Session date'
 });
+
+/* ---------- English coverage for the remaining screens (UI copy only) ---------- */
+Object.assign(DICT,{
+  /* settings */
+  'المظهر':'Appearance',
+  'بيتحفظ على الجهاز للحساب الحالي بس — كل مستخدم ليه اختياره':'Saved on this device for the signed-in account — every user keeps their own choice',
+  'غامق':'Dark','غامق · Dark Premium':'Dark · Premium',
+  'كحلي غامق، أزرق ملكي، لمسات ذهبية':'Deep navy, royal blue, gold accents',
+  'فاتح · Light':'Light · Light',
+  'خلفيات فاتحة وبطاقات بيضا، والسايدبار كحلي':'Light surfaces, white cards, navy sidebar',
+  'التبديل السريع موجود كمان في أسفل السايدبار جنب زرار اللغة.':'A quick toggle also sits at the bottom of the sidebar next to the language button.',
+  'نقاط البداية':'Starting points','حد إنذار أول':'First warning threshold',
+  'حد إنذار ثانٍ':'Second warning threshold','حد المراجعة':'Review threshold',
+  'حد القيادة':'Lead threshold','سقف الالتزام (0 = بدون سقف)':'Commitment cap (0 = no cap)',
+  'نقاط كل حدث':'Points per event','نقاط الحدث':'Event points',
+  /* event vocabulary */
+  'غياب بدون عذر':'Absent (no excuse)','تأخير متكرر':'Repeated lateness',
+  'مخالفة سلوكية بسيطة':'Minor conduct issue','مخالفة كبيرة':'Major violation',
+  'تسليم مهمة':'Task submission','تسليم في الميعاد (إضافي)':'On-time delivery (bonus)',
+  'مبادرة أو مساعدة خاصة':'Initiative or special help','تنظيم فعالية':'Event organisation',
+  'حضور':'Present','غياب بعذر':'Absent (excused)','تأخير':'Late','غياب':'Absent','بعذر':'Excused',
+  'حضر':'Present',
+  /* members */
+  'مؤهلون للقيادة':'Ready for lead','كل الفرق':'All teams','كل الأوضاع':'All statuses',
+  'النقاط (التزام + إنجاز)':'Points (commitment + achievement)','إجمالي':'Total',
+  'اسم العضو':'Member','الدور':'Role','مرة واحدة':'Once','نشط':'Active','موقوف':'Suspended',
+  'سليم':'OK','إنذار أول':'First warning','إنذار ثانٍ':'Second warning','مراجعة العضوية':'Membership review',
+  /* tasks */
+  'فريق معين':'Specific team','عضو معين':'Specific member','— بدون —':'— none —',
+  'كل الفرق':'All teams','متأخر':'Late','مفتوحة':'Open',
+  /* activity log actions */
+  'اعتماد مهمة':'Task approved','تسجيل نقاط':'Points logged','إضافة عضو':'Member added',
+  'اعتماد جماعي':'Bulk approval','تغيير الإعدادات':'Settings changed','حذف حدث':'Event deleted',
+  'حذف عضو':'Member deleted','تعديل عضو':'Member updated','تسجيل حضور':'Attendance recorded',
+  /* dashboard bits */
+  'مهمة مفتوحة':'Open tasks','آخر ١٤ يوم':'Last 14 days','محتاجين متابعة':'Needs attention',
+  'أقل الأعضاء في نقاط الالتزام':'Lowest commitment points','أفضل الأعضاء':'Top members',
+  'إجمالي النقاط والطريق للقيادة':'Total points and path to lead','كله سليم':'All good',
+  'مفيش عضو محتاج متابعة دلوقتي.':'No member needs attention right now.',
+  'بدون فريق':'No team','حدث':'events','مفيش أحداث لسه':'No events yet',
+  'أول ما تتسجل لك نقاط هتظهر هنا.':'Your points will appear here as soon as they are logged.',
+  'الطريق للقيادة':'Path to lead','نشاطي':'My activity','سجل نقاطي':'My points log',
+  'مهامي':'My tasks','التزام':'Commitment','إنجاز':'Achievement'
+});
+PATTERNS.push(
+  [/^(.*) · (\d+) نقطة التزام$/, (m,a,b)=>`${a} · ${b} commitment pts`],
+  [/^(\d+) حساب$/, (m,a)=>`${a} accounts`],
+  [/^· (\d+) فرق · (\d+) موقوف$/, (m,a,b)=>`· ${a} teams · ${b} suspended`],
+  [/^(\d+) مهمة في الإجمالي$/, (m,a)=>`${a} tasks total`],
+  [/^(\d+) حدث$/, (m,a)=>`${a} events`],
+  [/^(\d+) مفتوحة من (\d+)$/, (m,a,b)=>`${a} open of ${b}`],
+  [/^(\d+) من (\d+) سلّموا$/, (m,a,b)=>`${a} of ${b} submitted`],
+  [/^(.*) · متأخر$/, (m,a)=>`${a} · late`],
+  [/^(\d+)% مكتمل$/, (m,a)=>`${a}% complete`],
+  [/^(\d+) نقطة متبقية$/, (m,a)=>`${a} points to go`],
+  [/^مراجعة العضوية → مراجعة العضوية$/, ()=>'Membership review → Membership review'],
+  [/^آخر (\d+) يوم$/, (m,a)=>`Last ${a} days`],
+  [/^(\d+) عضو$/, (m,a)=>`${a} members`],
+  [/^(\d+) نقطة$/, (m,a)=>`${a} points`]
+);
 
 </script>
 </body>
