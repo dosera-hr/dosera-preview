@@ -1356,7 +1356,7 @@ const acts={
     const id=b.dataset.id, s0=SESS.find(x=>x.id===id);
     ATTVIEW={mode:'detail',id,title:s0&&s0.title,date:s0&&s0.date};
     banner='';msg='';show();
-    if(!SESS_DETAIL[id]){
+    if(!DEMO&&!SESS_DETAIL[id]){
       const r=await sb.from('events').select('*').eq('session_id',id);
       if(!r.error)SESS_DETAIL[id]=r.data||[];
     }
@@ -2595,7 +2595,8 @@ function sessNums(s){
   return {present,absent,excused,late,total,rate:total?Math.round(present*100/total):0};
 }
 function sessEvents(id){
-  if(SESS_DETAIL[id])return SESS_DETAIL[id];
+  const c=SESS_DETAIL[id];
+  if(c&&c.length)return c;
   return (evs||[]).filter(e=>e.session_id===id);
 }
 function sessStatusOf(list,pid){
