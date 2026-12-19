@@ -1790,6 +1790,7 @@ ICO.copy='<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.
 ICO.back='<path d="M15 5l-7 7 7 7"/>';
 ICO.edit='<path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>';
 
+const cnt=()=>pts.filter(p=>p.counted!==false);
 function ini2(name){return (name||'?').trim().split(/\s+/).slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase()}
 function roleBadge(p){
   if(p.role==='admin')return '<span class="b gold no-dot">مسؤول</span>';
