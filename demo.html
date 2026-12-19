@@ -2110,7 +2110,7 @@ function addModal(){
           <div><label for="nt">الفريق</label><select id="nt">${TEAMS.map(x=>`<option>${x}</option>`).join('')}</select></div>
           <div><label for="nrl">الدور</label><select id="nrl"><option value="member">عضو</option><option value="admin">مسؤول</option></select></div>
         </div>
-        <div class="note-box sm">الكود بيظهر <b>مرة واحدة</b> بعد الإضافة. انسخه وابعته للعضو في رسالة خاصة.</div>
+        <div class="note-box sm">${LANG==='en'?'The code appears <b>once</b> after adding. Copy it and send it to the member in a private message.':'الكود بيظهر <b>مرة واحدة</b> بعد الإضافة. انسخه وابعته للعضو في رسالة خاصة.'}</div>
       </div>
       <div class="modal-f">
         <button class="btn gold" data-do="newmember">${svg('plus')} إضافة وتوليد الكود</button>
