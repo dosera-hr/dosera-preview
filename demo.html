@@ -2839,7 +2839,7 @@ function subForm(t){
 }
 function taskItem(t,mode){
   const mine=t.assignee===me.id;
-  return `<div class="titem${t.group_id?' ch g-'+t.group_id:''}">
+  return `<div class="titem${t.group_id?' ch g-'+t.group_id:''}${t.group_id&&LRET.id===t.id?' open':''}">
     <div class="titem-t"><b>${esc(t.title)}</b>${t.link?`<a class="tiny" href="${/^https?:\/\//i.test(t.link)?esc(t.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(t.link)}</a>`:''}${filesHtml(t)?`<div class="tiny">${filesHtml(t)}</div>`:''}</div>
     ${taskMeta(t)}
     <div class="titem-a">
