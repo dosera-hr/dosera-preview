@@ -754,14 +754,14 @@ html[data-theme="light"] .chip.info{color:var(--royal-600)}
 /* attendance */
 .att-group+.att-group{margin-top:var(--sp-4)}
 .att-gh{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.att-row{display:grid;grid-template-columns:minmax(170px,1.3fr) 84px minmax(300px,1fr);align-items:center;gap:var(--sp-3);padding:10px 4px;border-bottom:1px solid var(--line-2)}
+.att-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(340px,1.6fr);align-items:center;gap:var(--sp-4);padding:10px 4px;border-bottom:1px solid var(--line-2)}
 .att-row:last-child{border-bottom:0}
 .att-who{display:flex;align-items:center;gap:10px;min-width:0}
 .att-nm{display:flex;flex-direction:column;min-width:0}
 .att-nm b{font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .att-nm .mono{font-size:var(--fs-xs);color:var(--muted)}
-.segbar{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px;justify-self:start}
-.segbtn{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-xs);padding:7px 12px;border-radius:var(--r-pill);cursor:pointer;transition:background var(--t-fast),color var(--t-fast)}
+.segbar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px;width:100%;max-width:420px}
+.segbtn{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-xs);padding:7px 6px;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;text-align:center;transition:background var(--t-fast),color var(--t-fast)}
 .segbtn:hover{color:var(--text)}
 .segbtn.on{background:var(--royal-500);color:#fff}
 .segbtn.on[data-v="absent"]{background:var(--danger)}
@@ -803,7 +803,7 @@ html[data-theme="light"] .chip.info{color:var(--royal-600)}
 
 /* tasks */
 .tfbar{display:flex;gap:6px;margin:var(--sp-3) 0;flex-wrap:wrap}
-.tfbtn{border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:inherit;font-size:var(--fs-sm);padding:8px 14px;border-radius:var(--r-pill);cursor:pointer}
+.tfbtn{border:1px solid var(--line);background:var(--surface);color:var(--text-2);font:inherit;font-size:var(--fs-sm);padding:8px 14px;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap}
 .tfbtn.on{background:var(--royal-500);border-color:transparent;color:#fff}
 .tb-count{font-family:var(--font-num);font-size:var(--fs-xs);opacity:.8}
 .tlist{display:flex;flex-direction:column;gap:8px}
@@ -840,6 +840,7 @@ html[data-theme="light"] .chip.info{color:var(--royal-600)}
 @media (max-width:900px){
   .two-col{grid-template-columns:1fr!important}
   .att-row{grid-template-columns:1fr;gap:8px;padding:12px 4px}
+  .segbar{max-width:none}
   .segbar{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
   .segbtn{padding:9px 4px;text-align:center}
   .sc-head h1{font-size:24px}
@@ -2250,6 +2251,7 @@ function wireMembers(){
    data logic, RLS and permissions stay exactly as they were.
    ===================================================================== */
 
+const ATT_SHORT={present:'حضر',excused:'بعذر',absent:'غياب',late:'تأخير'};
 let ADDSEL={mid:null,ev:'attend'};
 let ATTST={};
 
@@ -2285,7 +2287,7 @@ function attRow(p){
   return `<div class="att-row">
     <div class="att-who">${avatarOf(p)}<span class="att-nm"><b>${esc(p.name)}</b><span class="mono">${esc(p.member_no)}</span></span></div>
     <div class="segbar" data-att="${p.id}">
-      ${ATT.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}">${x}</button>`).join('')}
+      ${ATT.map(([k,x])=>`<button type="button" class="segbtn${k===cur?' on':''}" data-v="${k}" title="${x}">${ATT_SHORT[k]||x}</button>`).join('')}
     </div>
     <select id="a_${p.id}" class="sr" aria-label="${esc(p.name)}">${ATT.map(([k,x])=>`<option value="${k}"${k===cur?' selected':''}>${x}</option>`).join('')}</select>
   </div>`;
@@ -2479,8 +2481,7 @@ function admLog(){
       ${byDay[d].map(r=>`<div class="log-item" data-log>
         <span class="feed-ico ${logTone(r.action)}">${svg('dot')}</span>
         <div class="log-main"><b>${esc(r.action)}</b><span class="muted tiny">${esc(r.target||'')}</span></div>
-        <div class="log-side"><span class="chip ${logTone(r.action)}">${esc(r.action)}</span>
-          <span class="muted tiny">${esc(nm(r.actor_id))} · ${relTime(r.created_at)}</span></div>
+        <div class="log-side"><span class="tiny">${esc(nm(r.actor_id))}</span><span class="muted tiny">${relTime(r.created_at)}</span></div>
       </div>`).join('')}</div>`).join('')||`<div class="card"><div class="empty">${svg('clock')}<b>مفيش عمليات</b><span>أي عملية إدارية هتتسجل هنا.</span></div></div>`}
     </div>`;
 }
