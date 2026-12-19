@@ -398,7 +398,7 @@ html[dir="ltr"] .sk::after{animation-direction:normal}
   z-index:40;
 }
 html[data-theme="light"] #sidebar{background:linear-gradient(180deg,#0d1526,#0a1120);border-inline-end:0}
-.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 18px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 12px 18px;min-width:0}
 .brand .mark{
   width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
   background:linear-gradient(140deg,#1d3a7a,#0f2148);
@@ -577,7 +577,7 @@ main#app{padding:24px 26px 64px;max-width:1340px;width:100%;margin:0 auto;flex:1
   }
   html[dir="ltr"] #sidebar{transform:translateX(-105%)}
   #sidebar.open{transform:none!important}
-  .brand{justify-content:flex-start;padding:6px 8px 18px}
+  .brand{justify-content:flex-start;padding:6px 12px 18px}
   .brand-txt,.side-sec,#nav .lbl,#nav .cnt{display:block}
   #nav button{justify-content:flex-start;padding:10px 12px}
   .side-foot{flex-direction:row}
@@ -930,9 +930,11 @@ img,svg,canvas{max-width:100%}
 @keyframes ubP{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (max-width:520px){.cfm-f{flex-direction:column-reverse}.cfm-f .btn{width:100%}}
 
-.brand-logo{height:42px;width:auto;max-width:100%;display:block}
-@media (max-width:820px){.brand-logo{height:36px}}
-@media (max-width:380px){.brand-logo{height:32px}}
+.brand-logo{display:block;width:100%;max-width:241px;height:auto}
+.brand-sym{display:none;width:auto;height:34px}
+@media (max-width:1180px){.brand-logo{max-width:210px}}
+@media (max-width:1023px){.brand-logo{display:none}.brand-sym{display:block}}
+@media (max-width:860px){.brand-logo{display:block;max-width:216px}.brand-sym{display:none}}
 .login-logo{height:104px;width:auto;display:block;margin:0 auto 14px}
 @media (max-width:380px){.login-logo{height:86px}}
 </style>
@@ -941,7 +943,8 @@ img,svg,canvas{max-width:100%}
 <div id="shell">
   <aside id="sidebar">
     <div class="brand">
-      <img class="brand-logo" src="logo-horizontal.png" alt="DOSERA HR" width="276" height="48" decoding="async">
+      <img class="brand-logo" src="logo-horizontal.png" alt="DOSERA HR" width="241" height="42" decoding="async">
+      <img class="brand-sym" src="logo-symbol-sm.png" alt="DOSERA" width="52" height="34" decoding="async">
     </div>
     <div class="side-sec">القائمة</div>
     <nav id="nav" hidden></nav>
