@@ -2556,8 +2556,8 @@ function attRow(p){
   </div>`;
 }
 /* attendance is session-based: every meeting gets its own record */
-var SESS=[], SESS_OK=true, SESS_DETAIL={};
-var ATTVIEW={mode:'list',id:null};
+var SESS=SESS||[], SESS_OK=(typeof SESS_OK==='undefined'?true:SESS_OK), SESS_DETAIL=SESS_DETAIL||{};
+var ATTVIEW=ATTVIEW||{mode:'list',id:null};
 const ATT3=[['present','حضر'],['absent','غياب'],['late','تأخير']];
 
 function attLbl(k){
