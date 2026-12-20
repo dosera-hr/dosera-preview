@@ -2950,16 +2950,18 @@ function myPointsView(){
         <td data-l="النقاط"><span class="chip ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span></td>
         <td data-l="ملاحظة" class="tiny muted">${esc(e.note||'')}</td></tr>`).join('')
     : `<tr><td colspan="4">${MYEV==='loading'?'جارٍ التحميل…':`<div class="empty">${svg('clock')}<b>مفيش أحداث</b><span>أول ما تتسجل لك نقاط هتظهر هنا.</span></div>`}</td></tr>`;
-  const kpi=[['الإجمالي',tot,'check',''],['الالتزام',p.commitment||0,'shield','warn'],['الإنجاز',p.achievement||0,'crown','gold'],['الباقي للقيادة',Math.max(0,lead-tot),'alert','danger']];
+  const isLeader=me.role==='admin'||me.role==='lead'||!!me.lead_of;
+  const kpi=[['الإجمالي',tot,'check',''],['الالتزام',p.commitment||0,'shield','warn'],['الإنجاز',p.achievement||0,'crown','gold']];
+  if(!isLeader)kpi.push(['الباقي للقيادة',Math.max(0,lead-tot),'alert','danger']);
   return sHead('نقاطي',(LANG==='en'?'Your own points — commitment, achievement and every event.':'نقاطك انت — الالتزام والإنجاز وكل حدث اتسجل لك.'),'')
   +`<div class="card">
       <div class="card-h"><div><h2>${esc(me.name)}</h2>
         <div class="sub"><span class="mono">${esc(me.member_no||'')}</span> · ${esc((me.teams||[]).join(' + ')||'بدون فريق')}</div></div>
         <span class="b ${w[0]}">${esc(w[1])}</span></div>
       <div class="statstrip">${kpi.map(([l,v,ic,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(ic)}</span><div><b class="num">${v}</b><span>${l}</span></div></div>`).join('')}</div>
-      <div class="mt"><div class="card-h"><div><h2>الطريق للقيادة</h2><div class="sub">${tot} من ${lead} نقطة</div></div><span class="chip">${pc}%</span></div>
+      ${isLeader?'':`<div class="mt"><div class="card-h"><div><h2>الطريق للقيادة</h2><div class="sub">${tot} من ${lead} نقطة</div></div><span class="chip">${pc}%</span></div>
         <div class="bar lg"><i style="width:${pc}%"></i></div>
-        <div class="between mt"><span class="sm muted">${pc}% مكتمل</span><span class="sm muted">${Math.max(0,lead-tot)} نقطة متبقية</span></div></div>
+        <div class="between mt"><span class="sm muted">${pc}% مكتمل</span><span class="sm muted">${Math.max(0,lead-tot)} نقطة متبقية</span></div></div>`}
     </div>
     <div class="card"><div class="card-h"><h2>أحداث نقاطي</h2><span class="muted tiny">${rows.length} حدث</span></div>
       <div class="tw"><table><thead><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>${evHtml}</tbody></table></div></div>`;
