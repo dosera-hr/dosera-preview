@@ -1040,8 +1040,11 @@ const ICON={
  lead:'<path d="M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="10" cy="7" r="3.2"/><path d="m17 9 1.2 1.2L21 7.5"/>'
 };
 let loading=false, netErr=false;
+const TASKSENT_KEY='dosera.tasks.sent';
+let TASKSENT=new Set(); try{TASKSENT=new Set(JSON.parse(localStorage.getItem(TASKSENT_KEY)||'[]'))}catch(e){}
+function saveTasksSent(){try{localStorage.setItem(TASKSENT_KEY,JSON.stringify([...TASKSENT]))}catch(e){}}
 let me=null,cfg=null,pts=[],evs=[],tasks=[],tab='mem',msg='',banner='';
-let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null;
+let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null,CONTACTS=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}},isAdmin=()=>me?.role==='admin',isLead=()=>me?.role==='lead',v=id=>$(id)?.value;
 const validTab=k=>isAdmin()?['home','mem','att','add','mine','pts','tsk','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
@@ -1087,6 +1090,7 @@ async function load(){
   netErr=false;
   cfg=s.data?.cfg; pts=q.data||[]; evs=e.data||[]; tasks=t.data||[]; logRows=l?.data||[];
   MYEV=null;
+  if(isAdmin()&&CONTACTS===null)loadContacts();
   await loadSessions();
   return true;
 }
@@ -1279,6 +1283,27 @@ function dlCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dosera-points-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();
   banner='تم تنزيل ملف CSV.';show();
 }
+async function loadContacts(){
+  if(!isAdmin())return;
+  const r=await sb.from('member_contacts').select('member_no,phone,wa_username');
+  const map={};
+  if(!r.error)(r.data||[]).forEach(c=>{map[c.member_no]=c});
+  CONTACTS=map;
+  if(typeof show==='function')show();
+}
+function waTarget(member_no){
+  const c=CONTACTS&&CONTACTS[member_no];
+  if(!c)return null;
+  let d=String(c.phone||'').replace(/[^\d]/g,'');
+  if(d){if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='20'+d.slice(1);return {v:d,label:'+'+d}}
+  const u=String(c.wa_username||'').replace(/^@+/,'').trim();
+  if(u)return {v:u,label:'@'+u};
+  return null;
+}
+function taskMsg(t,p){
+  const due=t.due||'—', pri=PRI[t.pri]||'';
+  return 'أهلاً '+(p?p.name:'')+'، عندك مهمة جديدة في DOSERA HR: '+t.title+' — الديدلاين '+due+'، الأولوية '+pri+'. ادخل البوابة: https://dosera-hr.github.io/dosera-hr-site/';
+}
 function isPermErr(err){const m=String(((err&&err.code)||'')+' '+((err&&err.message)||''));return /42501|permission denied|row-level security|not allowed/i.test(m)}
 async function run(q,okTxt,permTxt){loading=true;show();const r=await q;loading=false;if(r.error){msg=isPermErr(r.error)?(permTxt||'مش مسموح لك بالإجراء ده.'):('فشل: '+r.error.message)}else{msg='';banner=okTxt||'تم تنفيذ العملية.'}await load();show()}
 const acts={
@@ -1319,6 +1344,16 @@ const acts={
     LRET={id:null};msg='';
     banner=note?('رجعت المهمة للعضو مع ملاحظتك: '+note):'رجعت المهمة للعضو عشان يعدّل التسليم.';
     await load();show()},
+  watask:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;
+    const p=pts.find(x=>x.id===t.assignee); if(!p)return;
+    const tg=waTarget(p.member_no); if(!tg)return;
+    TASKSENT.add(t.id); saveTasksSent(); show();
+    window.open('https://wa.me/'+encodeURIComponent(tg.v)+'?text='+encodeURIComponent(taskMsg(t,p)),'_blank','noopener')},
+  wacopytask:async b=>{const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;
+    const p=pts.find(x=>x.id===t.assignee)||{}; const txt=taskMsg(t,p);
+    let ok=true; try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
+    if(!ok){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
+    toast('اتنسخت رسالة المهمة.','ok')},
   back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت المهمة للتعديل.';msg='';await load();show()},
   sub:async b=>{
     const id=b.dataset.id;
@@ -2853,6 +2888,8 @@ function taskItem(t,mode){
       ${leadTeam&&t.status==='review'&&!mine&&LRET.id===t.id?`<div class="subform"><input id="lrn${t.id}" placeholder="ملاحظة للعضو (اختياري)" autofocus><button class="btn s g" data-do="lret" data-id="${t.id}">تأكيد الإرجاع</button><button class="btn s" data-do="lretcancel">إلغاء</button></div>`:''}
       ${leadTeam&&t.status==='preapproved'?`<span class="tiny muted">معتمد مبدئيًا — مستنية الاعتماد النهائي من الإدارة.</span>`:''}
       ${leadTeam&&mine&&t.status==='review'?'<span class="tiny muted">مينفعش تعتمد مهمتك — لازم مسؤول تاني.</span>':''}
+      ${mode==='admin'&&t.assignee?(()=>{const p=pts.find(x=>x.id===t.assignee);const tg=p?waTarget(p.member_no):null;const sent=TASKSENT.has(t.id);
+        return `<button class="btn s ${tg?'':'ghost'}" data-do="watask" data-id="${t.id}"${tg?'':' disabled'}>ابعت على واتساب</button><button class="btn s g" data-do="wacopytask" data-id="${t.id}">نسخ الرسالة</button>${sent?'<span class="chip ok">اتبعت</span>':''}${!tg?'<span class="tiny muted">محتاج رقم أو يوزر</span>':''}`})():''}
       ${mode==='admin'?`<button class="iconbtn" data-do="deltk" data-id="${t.id}" aria-label="حذف">${svg('x')}</button>`:''}
     </div>
   </div>`;
@@ -3223,6 +3260,7 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{'ابعت على واتساب':'Send on WhatsApp','نسخ الرسالة':'Copy message','محتاج رقم أو يوزر':'Needs a number or username'});
 Object.assign(DICT,{'نقاطي':'My points','الإجمالي':'Total','الباقي للقيادة':'To lead','أحداث نقاطي':'My point events',
   'نقاطك انت — الالتزام والإنجاز وكل حدث اتسجل لك.':'Your own points — commitment, achievement and every event.',
   'أول ما تتسجل لك نقاط هتظهر هنا.':'Your points will show here as soon as they are recorded.'});
