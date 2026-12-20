@@ -1044,10 +1044,10 @@ const TASKSENT_KEY='dosera.tasks.sent';
 let TASKSENT=new Set(); try{TASKSENT=new Set(JSON.parse(localStorage.getItem(TASKSENT_KEY)||'[]'))}catch(e){}
 function saveTasksSent(){try{localStorage.setItem(TASKSENT_KEY,JSON.stringify([...TASKSENT]))}catch(e){}}
 let me=null,cfg=null,pts=[],evs=[],tasks=[],tab='mem',msg='',banner='';
-let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null,CONTACTS=null;
+let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null,CONTACTS=null,RPT=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}},isAdmin=()=>me?.role==='admin',isLead=()=>me?.role==='lead',v=id=>$(id)?.value;
-const validTab=k=>isAdmin()?['home','mem','att','add','mine','pts','tsk','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
+const validTab=k=>isAdmin()?['home','mem','att','add','mine','pts','tsk','rep','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
 const wst=c=>c<=cfg.rev?['review','مراجعة العضوية']:c<=cfg.w2?['w2','إنذار ثانٍ']:c<=cfg.w1?['w1','إنذار أول']:['ok','سليم'];
 const late=t=>t.due&&t.due<today()&&!['done','cancel'].includes(t.status);
 const nm=id=>pts.find(p=>p.id===id)?.name||'— بدون';
@@ -1090,6 +1090,7 @@ async function load(){
   netErr=false;
   cfg=s.data?.cfg; pts=q.data||[]; evs=e.data||[]; tasks=t.data||[]; logRows=l?.data||[];
   MYEV=null;
+  RPT=null;
   if(isAdmin()&&CONTACTS===null)loadContacts();
   await loadSessions();
   return true;
@@ -1354,6 +1355,19 @@ const acts={
     let ok=true; try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
     if(!ok){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
     toast('اتنسخت رسالة المهمة.','ok')},
+  rpt7:()=>{RPT=rptInit();RPT.from=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');show()},
+  rpt14:()=>{RPT=rptInit();RPT.from=new Date(Date.now()-13*864e5).toLocaleDateString('en-CA');show()},
+  rpt30:()=>{RPT=rptInit();RPT.from=new Date(Date.now()-29*864e5).toLocaleDateString('en-CA');show()},
+  rptload:()=>{const f=document.getElementById('rptFrom'),t=document.getElementById('rptTo');
+    if(!RPT)RPT=rptInit();
+    if(f&&f.value)RPT.from=f.value; if(t&&t.value)RPT.to=t.value;
+    if(RPT.from>RPT.to){msg='تاريخ البداية بعد النهاية.';return show()}
+    RPT.data=null;msg='';show()},
+  rptcopy:async()=>{const txt=typeof rptText==='function'?rptText():'';
+    if(!txt){msg='التقرير لسه بيتجهز.';return show()}
+    let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
+    if(!ok){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
+    toast('اتنسخ ملخص التقرير.','ok')},
   back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت المهمة للتعديل.';msg='';await load();show()},
   sub:async b=>{
     const id=b.dataset.id;
@@ -1839,12 +1853,12 @@ function demoData(role){
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
   admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','الحضور','cal'],['add','تسجيل نقاط','plus'],
-         ['mine','مهامي','mark'],['pts','نقاطي','crown'],['tsk','المهام','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
+         ['mine','مهامي','mark'],['pts','نقاطي','crown'],['tsk','المهام','tasks'],['rep','التقرير الأسبوعي','cal'],['log','السجل','clock'],['set','الإعدادات','gear']],
   lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['pts','نقاطي','crown'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
   member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
 };
 /* page titles live in each screen's own hero; the topbar keeps chrome only */
-const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],pts:['',''],tsk:['',''],log:['',''],set:['','']};
+const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],pts:['',''],tsk:['',''],rep:['',''],log:['',''],set:['','']};
 
 let REVEAL=null;
 function grabReveal(){
@@ -1920,7 +1934,7 @@ function show(){
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
-  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,pts:myPointsView,tsk:admTask,log:admLog,set:admSet}
+  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,pts:myPointsView,tsk:admTask,rep:admReport,log:admLog,set:admSet}
     :role==='lead'?{home:leadHome,mine:myTasksCard,pts:myPointsView,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
@@ -3004,6 +3018,106 @@ function myPointsView(){
       <div class="tw"><table><thead><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>${evHtml}</tbody></table></div></div>`;
 }
 
+/* ---------- weekly report (admin) ---------- */
+const RPT_NEAR=3;
+function rptInit(){
+  const to=new Date(), from=new Date(); from.setDate(from.getDate()-6);
+  return {from:from.toLocaleDateString('en-CA'),to:to.toLocaleDateString('en-CA'),data:null,loading:false,err:''};
+}
+async function loadReport(){
+  if(!RPT)return;
+  RPT.loading=true; RPT.err='';
+  const ev=await sb.from('events').select('member_id,type,pts,date,session_id').gte('date',RPT.from).lte('date',RPT.to).limit(20000);
+  if(ev.error){RPT.loading=false;RPT.err='فشل تحميل الأحداث: '+ev.error.message;RPT.data={teams:[],near:[],nEvents:0};return}
+  const rows=ev.data||[];
+  const byTeam={}, att={}, teamOfM={};
+  (pts||[]).forEach(p=>{teamOfM[p.id]=teamOf(p)||'بدون فريق'});
+  rows.forEach(e=>{
+    const tm=teamOfM[e.member_id]||'بدون فريق';
+    byTeam[tm]=byTeam[tm]||{pts:0};
+    if((e.pts||0)>0)byTeam[tm].pts+=(e.pts||0);
+    if(e.session_id&&['attend','absent','late','excused'].indexOf(e.type)>=0){
+      att[tm]=att[tm]||{present:0,total:0};
+      att[tm].total++; if(e.type==='attend')att[tm].present++;
+    }
+  });
+  const tks={};
+  (tasks||[]).forEach(t=>{
+    const tm=t.team||'بدون فريق';
+    tks[tm]=tks[tm]||{sub:0,appr:0,late:0};
+    const inPeriod=!!(t.due&&t.due>=RPT.from&&t.due<=RPT.to);
+    if(inPeriod&&['review','preapproved','done'].indexOf(t.status)>=0)tks[tm].sub++;
+    if(t.status==='done')tks[tm].appr++;
+    if(late(t))tks[tm].late++;
+  });
+  const teams=[...new Set([].concat(TEAMS,Object.keys(byTeam),Object.keys(tks)))].filter(t=>byTeam[t]||tks[t]);
+  RPT.data={
+    teams:teams.map(tm=>{
+      const a=att[tm]||{present:0,total:0}, k=tks[tm]||{sub:0,appr:0,late:0}, b=byTeam[tm]||{pts:0};
+      return {team:tm,rate:a.total?Math.round(a.present*100/a.total):null,sub:k.sub,appr:k.appr,lateT:k.late,pts:b.pts};
+    }),
+    near:(pts||[]).filter(p=>{
+      const c=p.commitment||0;
+      return c>cfg.w1&&c<=(cfg.w1+RPT_NEAR)&&p.status!=='inactive';
+    }).sort((a,b)=>a.commitment-b.commitment).map(p=>({name:p.name,no:p.member_no,team:teamOf(p)||'بدون فريق',c:p.commitment,gap:p.commitment-cfg.w1})),
+    nEvents:rows.length
+  };
+  RPT.loading=false;
+}
+function rptText(){
+  const d=RPT&&RPT.data; if(!d)return '';
+  const L=['تقرير DOSERA — من '+RPT.from+' إلى '+RPT.to,''];
+  d.teams.forEach(t=>{
+    L.push(t.team+': حضور '+(t.rate==null?'—':t.rate+'%')+' · مسلّمة '+t.sub+' · معتمدة '+t.appr+' · متأخرة '+t.lateT+' · نقاط +'+t.pts);
+  });
+  if(d.near.length){
+    L.push('','قريبين من الإنذار:');
+    d.near.forEach(p=>L.push('- '+p.name+' ('+p.no+'، '+p.team+') — '+p.c+' نقطة، فاضل '+p.gap+' لحد الإنذار'));
+  }
+  L.push('','البوابة: https://dosera-hr.github.io/dosera-hr-site/');
+  return L.join('\n');
+}
+function admReport(){
+  if(!RPT)RPT=rptInit();
+  if(RPT.data===null&&!RPT.loading){loadReport().then(()=>{if(typeof show==='function')show()})}
+  const d=RPT.data, loading=RPT.loading;
+  const head=(right)=>sHead('التقرير الأسبوعي',(LANG==='en'?'Attendance, tasks and points per team for the selected period.':'حضور ومهام ونقاط لكل فريق في الفترة المختارة.'),right||'');
+  const range=`<div class="card"><div class="row">
+      <div><label>من</label><input id="rptFrom" type="date" value="${esc(RPT.from)}"></div>
+      <div><label>إلى</label><input id="rptTo" type="date" value="${esc(RPT.to)}"></div>
+      <div style="align-self:flex-end"><button class="btn gold" data-do="rptload">تحديث التقرير</button></div>
+    </div>
+    <div class="tfbar" style="margin-top:0">
+      <button class="tfbtn" data-do="rpt7">آخر ٧ أيام</button>
+      <button class="tfbtn" data-do="rpt14">آخر ١٤ يوم</button>
+      <button class="tfbtn" data-do="rpt30">آخر ٣٠ يوم</button></div>
+    <div class="note">الحضور محسوب من جلسات الميتينج في الفترة. المهام بالديدلاين: مسلّمة (تحت المراجعة/معتمد مبدئيًا/تم)، معتمدة (تم)، متأخرة (فات ديدلاينها ولسه مخلصتش). النقاط المضافة = مجموع النقاط الموجبة في الفترة.</div></div>`;
+  if(loading)return head()+range+`<div class="card center" style="color:var(--muted)">جارٍ تجهيز التقرير…</div>`;
+  if(RPT.err)return head()+range+`<div class="err">${esc(RPT.err)}</div>`;
+  if(!d)return head()+range;
+  const rows=d.teams.map(t=>`<tr>
+      <td data-l="الفريق"><b>${esc(t.team)}</b></td>
+      <td data-l="الحضور"><span class="chip ${t.rate==null?'':(t.rate>=75?'ok':(t.rate>=50?'warn':'er'))}">${t.rate==null?'—':t.rate+'%'}</span></td>
+      <td data-l="مسلّمة">${t.sub}</td>
+      <td data-l="معتمدة">${t.appr}</td>
+      <td data-l="متأخرة">${t.lateT?'<span class="chip er">'+t.lateT+'</span>':'0'}</td>
+      <td data-l="نقاط مضافة"><span class="chip ok">+${t.pts}</span></td>
+    </tr>`).join('')||`<tr><td colspan="6"><div class="empty">${svg('clock')}<b>مفيش بيانات في الفترة دي</b><span>جرّب توسّع الفترة.</span></div></td></tr>`;
+  const near=d.near.map(p=>`<div class="feed-item">
+      <span class="feed-ico warn">${svg('alert')}</span>
+      <span class="feed-main"><b>${esc(p.name)}</b><span class="muted tiny">${esc(p.no)} · ${esc(p.team)}</span></span>
+      <span class="feed-right"><span class="chip warn">${p.c} نقطة · فاضل ${p.gap}</span></span></div>`).join('')
+    ||`<div class="empty">${svg('check')}<b>مفيش حد قريب من الإنذار</b><span>كله فوق الحد بأمان.</span></div>`;
+  const kpi=[['الأحداث',d.nEvents,'clock',''],['الفرق',d.teams.length,'users',''],['قريبين من الإنذار',d.near.length,'alert','warn'],['نقاط مضافة',d.teams.reduce((a,b)=>a+b.pts,0),'crown','gold']];
+  return head(`<button class="btn gold s" data-do="rptcopy">نسخ الملخص</button>`)
+  +range
+  +`<div class="statstrip">${kpi.map(([l,v,ic,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(ic)}</span><div><b class="num">${v}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +`<div class="card"><div class="card-h"><h2>حسب الفريق</h2><span class="muted tiny">${esc(RPT.from)} → ${esc(RPT.to)}</span></div>
+      <div class="tw"><table><thead><tr><th>الفريق</th><th>الحضور</th><th>مسلّمة</th><th>معتمدة</th><th>متأخرة</th><th>نقاط مضافة</th></tr></thead><tbody>${rows}</tbody></table></div></div>`
+  +`<div class="card"><div class="card-h"><h2>قريبين من الإنذار</h2><span class="muted tiny">خلال ${RPT_NEAR} نقاط من حد الإنذار (${cfg.w1})</span></div>
+      <div class="feed">${near}</div></div>`;
+}
+
 /* ---------- activity log ---------- */
 function logTone(action){
   if(/حذف/.test(action))return 'er';
@@ -3260,6 +3374,10 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{'التقرير الأسبوعي':'Weekly report','نسخ الملخص':'Copy summary','حسب الفريق':'By team','نقاط مضافة':'Points added',
+  'قريبين من الإنذار':'Close to a warning','آخر ٧ أيام':'Last 7 days','آخر ١٤ يوم':'Last 14 days','آخر ٣٠ يوم':'Last 30 days',
+  'تحديث التقرير':'Refresh report','مفيش بيانات في الفترة دي':'No data in this period','جرّب توسّع الفترة.':'Try a wider period.',
+  'مفيش حد قريب من الإنذار':'Nobody is close to a warning','كله فوق الحد بأمان.':'Everyone is safely above the threshold.'});
 Object.assign(DICT,{'ابعت على واتساب':'Send on WhatsApp','نسخ الرسالة':'Copy message','محتاج رقم أو يوزر':'Needs a number or username'});
 Object.assign(DICT,{'نقاطي':'My points','الإجمالي':'Total','الباقي للقيادة':'To lead','أحداث نقاطي':'My point events',
   'نقاطك انت — الالتزام والإنجاز وكل حدث اتسجل لك.':'Your own points — commitment, achievement and every event.',
