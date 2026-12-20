@@ -1041,10 +1041,10 @@ const ICON={
 };
 let loading=false, netErr=false;
 let me=null,cfg=null,pts=[],evs=[],tasks=[],tab='mem',msg='',banner='';
-let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null};
+let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}},isAdmin=()=>me?.role==='admin',isLead=()=>me?.role==='lead',v=id=>$(id)?.value;
-const validTab=k=>isAdmin()?['home','mem','att','add','mine','tsk','log','set'].includes(k):isLead()?['home','mine','mem','tsk'].includes(k):['home','mine'].includes(k);
+const validTab=k=>isAdmin()?['home','mem','att','add','mine','pts','tsk','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
 const wst=c=>c<=cfg.rev?['review','مراجعة العضوية']:c<=cfg.w2?['w2','إنذار ثانٍ']:c<=cfg.w1?['w1','إنذار أول']:['ok','سليم'];
 const late=t=>t.due&&t.due<today()&&!['done','cancel'].includes(t.status);
 const nm=id=>pts.find(p=>p.id===id)?.name||'— بدون';
@@ -1086,6 +1086,7 @@ async function load(){
   }
   netErr=false;
   cfg=s.data?.cfg; pts=q.data||[]; evs=e.data||[]; tasks=t.data||[]; logRows=l?.data||[];
+  MYEV=null;
   await loadSessions();
   return true;
 }
@@ -1803,12 +1804,12 @@ function demoData(role){
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
   admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','الحضور','cal'],['add','تسجيل نقاط','plus'],
-         ['mine','مهامي','mark'],['tsk','المهام','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
-  lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
+         ['mine','مهامي','mark'],['pts','نقاطي','crown'],['tsk','المهام','tasks'],['log','السجل','clock'],['set','الإعدادات','gear']],
+  lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['pts','نقاطي','crown'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
   member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
 };
 /* page titles live in each screen's own hero; the topbar keeps chrome only */
-const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],tsk:['',''],log:['',''],set:['','']};
+const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],pts:['',''],tsk:['',''],log:['',''],set:['','']};
 
 let REVEAL=null;
 function grabReveal(){
@@ -1884,8 +1885,8 @@ function show(){
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
-  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,tsk:admTask,log:admLog,set:admSet}
-    :role==='lead'?{home:leadHome,mine:myTasksCard,mem:leadMem,tsk:leadTask}
+  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,pts:myPointsView,tsk:admTask,log:admLog,set:admSet}
+    :role==='lead'?{home:leadHome,mine:myTasksCard,pts:myPointsView,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
   grabReveal();
@@ -2931,6 +2932,39 @@ function myTasksCard(){
       :`<div class="empty">${svg('tasks')}<b>مفيش مهام</b><span>المهام اللي بتتسند لك هتظهر هنا.</span></div>`}</div>`;
 }
 
+/* ---------- my points (admin / lead view of their own points) ---------- */
+function myPointsView(){
+  const p=(pts||[]).find(x=>x.id===me.id)||pts[0]||{commitment:cfg.start||0,achievement:0};
+  if(MYEV===null){
+    MYEV='loading';
+    sb.from('events').select('*').eq('member_id',me.id).order('date',{ascending:false}).order('created_at',{ascending:false}).then(r=>{
+      MYEV=r.error?[]:(r.data||[]);
+      if(typeof show==='function')show();
+    });
+  }
+  const tot=(p.commitment||0)+(p.achievement||0), w=wst(p.commitment||0);
+  const lead=cfg.lead||0, pc=lead?Math.min(100,Math.round(tot*100/lead)):0;
+  const rows=Array.isArray(MYEV)?MYEV:[];
+  const evHtml=rows.length
+    ? rows.map(e=>`<tr><td data-l="التاريخ">${esc(e.date||'')}</td><td data-l="الحدث">${esc(e.label||'')}</td>
+        <td data-l="النقاط"><span class="chip ${e.pts<0?'er':'ok'}">${e.pts>0?'+':''}${e.pts}</span></td>
+        <td data-l="ملاحظة" class="tiny muted">${esc(e.note||'')}</td></tr>`).join('')
+    : `<tr><td colspan="4">${MYEV==='loading'?'جارٍ التحميل…':`<div class="empty">${svg('clock')}<b>مفيش أحداث</b><span>أول ما تتسجل لك نقاط هتظهر هنا.</span></div>`}</td></tr>`;
+  const kpi=[['الإجمالي',tot,'check',''],['الالتزام',p.commitment||0,'shield','warn'],['الإنجاز',p.achievement||0,'crown','gold'],['الباقي للقيادة',Math.max(0,lead-tot),'alert','danger']];
+  return sHead('نقاطي',(LANG==='en'?'Your own points — commitment, achievement and every event.':'نقاطك انت — الالتزام والإنجاز وكل حدث اتسجل لك.'),'')
+  +`<div class="card">
+      <div class="card-h"><div><h2>${esc(me.name)}</h2>
+        <div class="sub"><span class="mono">${esc(me.member_no||'')}</span> · ${esc((me.teams||[]).join(' + ')||'بدون فريق')}</div></div>
+        <span class="b ${w[0]}">${esc(w[1])}</span></div>
+      <div class="statstrip">${kpi.map(([l,v,ic,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(ic)}</span><div><b class="num">${v}</b><span>${l}</span></div></div>`).join('')}</div>
+      <div class="mt"><div class="card-h"><div><h2>الطريق للقيادة</h2><div class="sub">${tot} من ${lead} نقطة</div></div><span class="chip">${pc}%</span></div>
+        <div class="bar lg"><i style="width:${pc}%"></i></div>
+        <div class="between mt"><span class="sm muted">${pc}% مكتمل</span><span class="sm muted">${Math.max(0,lead-tot)} نقطة متبقية</span></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>أحداث نقاطي</h2><span class="muted tiny">${rows.length} حدث</span></div>
+      <div class="tw"><table><thead><tr><th>التاريخ</th><th>الحدث</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>${evHtml}</tbody></table></div></div>`;
+}
+
 /* ---------- activity log ---------- */
 function logTone(action){
   if(/حذف/.test(action))return 'er';
@@ -3187,6 +3221,9 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{'نقاطي':'My points','الإجمالي':'Total','الباقي للقيادة':'To lead','أحداث نقاطي':'My point events',
+  'نقاطك انت — الالتزام والإنجاز وكل حدث اتسجل لك.':'Your own points — commitment, achievement and every event.',
+  'أول ما تتسجل لك نقاط هتظهر هنا.':'Your points will show here as soon as they are recorded.'});
 Object.assign(DICT,{'فريقي':'My team','عضو من فريقي':'A member of my team',
   'تقدر تسند المهمة لعضو من فريقك بس.':'You can only assign tasks to a member of your own team.',
   'مينفعش تعمل مهمة غير لفريقك.':'You cannot create a task outside your own team.',
