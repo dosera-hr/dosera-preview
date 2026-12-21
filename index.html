@@ -834,6 +834,17 @@ html[data-theme="light"] .tfbtn:not(.on) .tb-count{background:var(--surface-3)}
 .tg-h b{font-size:var(--fs-body)}
 .tgroup .titem{margin-bottom:8px}
 
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:var(--sp-3)}
+.tm-card{display:flex;flex-direction:column;gap:10px}
+.tm-card.tm-mine{border-color:rgba(47,107,255,.45);box-shadow:inset 0 0 0 1px rgba(47,107,255,.22)}
+.tm-nold{color:var(--warn);font-weight:600}
+.tm-list{display:flex;flex-wrap:wrap;gap:6px}
+.tm-chip{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line);color:var(--text-2)}
+.tm-chip.me{background:var(--royal-bg);color:var(--royal-300);border-color:rgba(47,107,255,.4)}
+.tm-acts{margin-top:auto}
+.tm-card.tm-nolead{border-color:rgba(242,181,68,.45)}
+.tm-card.tm-odd{border-color:rgba(242,181,68,.3)}
+@media(max-width:560px){.tm-grid{grid-template-columns:1fr}}
 /* log */
 .log-wrap{display:flex;flex-direction:column;gap:var(--sp-3)}
 .log-day{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:10px 14px}
@@ -1047,7 +1058,7 @@ let me=null,cfg=null,pts=[],evs=[],tasks=[],tab='mem',msg='',banner='';
 let tfilter='all',mf={team:'',st:'',q:''},editId=null,mview=null,mEv=[],mTk=[],delId=null,logRows=[],LRET={id:null},MYEV=null,CONTACTS=null,RPT=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){return new Date().toISOString().slice(0,10)}},isAdmin=()=>me?.role==='admin',isLead=()=>me?.role==='lead',v=id=>$(id)?.value;
-const validTab=k=>isAdmin()?['home','mem','att','add','mine','pts','tsk','rep','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
+const validTab=k=>isAdmin()?['home','mem','tm','att','add','mine','pts','tsk','rep','log','set'].includes(k):isLead()?['home','mine','pts','mem','tsk'].includes(k):['home','mine'].includes(k);
 const wst=c=>c<=cfg.rev?['review','مراجعة العضوية']:c<=cfg.w2?['w2','إنذار ثانٍ']:c<=cfg.w1?['w1','إنذار أول']:['ok','سليم'];
 const late=t=>t.due&&t.due<today()&&!['done','cancel'].includes(t.status);
 const nm=id=>pts.find(p=>p.id===id)?.name||'— بدون';
@@ -1368,6 +1379,59 @@ const acts={
     let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
     if(!ok){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
     toast('اتنسخ ملخص التقرير.','ok')},
+  tmview:b=>{TMMODE=b.dataset.mode==='member'?'member':'team';TMM=null;show()},
+  tmlead:b=>{TMM={mode:'lead',team:b.dataset.team};banner='';msg='';show()},
+  tmmove:b=>{TMM={mode:'move',team:b.dataset.team};banner='';msg='';show()},
+  tmcancel:()=>{TMM=null;show()},
+  tmsetlead:async b=>{
+    const team=b.dataset.team;
+    const sel=document.getElementById('tml'); if(!sel)return;
+    const newId=sel.value; const np=pts.find(x=>x.id===newId);
+    if(!np){msg='اختار عضو.';return show()}
+    const oldLeaders=pts.filter(p=>p.lead_of===team&&p.id!==newId);
+    TMM=null;
+    const r=await sb.from('profiles').update({lead_of:team,role:'lead'}).eq('id',newId).select('id');
+    const c=await mustAffect(r,'profiles',newId,'تعدّل');
+    if(!c.ok){msg=c.msg;return show()}
+    const demoted=[];
+    for(const ol of oldLeaders){
+      const r2=await sb.from('profiles').update({lead_of:null,role:'member'}).eq('id',ol.id).select('id');
+      if(!r2.error)demoted.push(ol.id);
+    }
+    await log('تعيين قائد',team+' — '+np.name,{team,lead:newId});
+    msg='';banner='بقى '+np.name+' قائد '+team+'.';
+    undoBar('اتغيّر قائد '+team+' لـ '+np.name+'.',async()=>{
+      const a=await sb.from('profiles').update({lead_of:null,role:'member'}).eq('id',newId).select('id');
+      if(a.error){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
+      for(const id of demoted){await sb.from('profiles').update({lead_of:team,role:'lead'}).eq('id',id).select('id')}
+      await load();show();toast('اترجع: القائد القديم رجع مكانه.','ok');
+    });
+    await load();show()
+  },
+  tmmovego:async b=>{
+    const from=b.dataset.team||'';
+    const msel=document.getElementById('tmm'), tsel=document.getElementById('tmt');
+    const mid=msel&&msel.value, to=tsel&&tsel.value;
+    if(!mid){msg='اختار عضو.';return show()}
+    if(!to){msg='اختار الفريق الجديد.';return show()}
+    if(to===from){msg='العضو في الفريق ده أصلاً.';return show()}
+    const p=pts.find(x=>x.id===mid);
+    if(!p){msg='العضو مش موجود.';return show()}
+    const before=(p.teams||[]).slice(), beforeTeam=p.team||null;
+    let nt=before.filter(t=>t!==from); if(nt.indexOf(to)<0)nt.push(to); nt=nt.slice(0,2);
+    TMM=null;
+    const r=await sb.from('profiles').update({teams:nt,team:nt[0]||null}).eq('id',mid).select('id');
+    const c=await mustAffect(r,'profiles',mid,'تعدّل');
+    if(!c.ok){msg=c.msg;return show()}
+    await log('نقل عضو',p.name+' → '+to,{member:mid,from:from||null,to});
+    msg='';banner='اتنقل '+p.name+' لفريق '+to+'.';
+    undoBar('اتنقل '+p.name+' من '+(from||'غير مسند')+' لـ '+to+'.',async()=>{
+      const u2=await sb.from('profiles').update({teams:before,team:beforeTeam}).eq('id',mid).select('id');
+      if(u2.error||!(u2.data||[]).length){toast('العملية اتنفذت وفضلت زي ما هي — تعذر التراجع.','err');return}
+      await load();show();toast('اترجع: العضو رجع لفريقه القديم.','ok');
+    });
+    await load();show()
+  },
   back:async b=>{const r=await sb.from('tasks').update({status:'prog'}).eq('id',b.dataset.id).select('id');const c=await mustAffect(r,'tasks',b.dataset.id,'تعدّل');if(!c.ok){msg=c.msg;return show()}await log('رجوع للتعديل',b.dataset.id,{task:b.dataset.id});banner='رجّعت المهمة للتعديل.';msg='';await load();show()},
   sub:async b=>{
     const id=b.dataset.id;
@@ -1754,6 +1818,14 @@ const CFM={
     body:'هيتحذف حدث النقاط ده نهائيًا من سجل العضو، والنقاط هتتخصم من رصيده. الخطوة دي مش بترجع.'}),
   resetcode:b=>({title:'تأكيد تغيير الكود',danger:true,label:'غيّر الكود',
     body:'هيتولّد كود جديد للعضو '+b.dataset.no+'، والكود القديم هيتلغى فورًا ومش هيعرف يدخل بيه. الكود الجديد يظهر مرة واحدة.'}),
+  tmsetlead:b=>{const team=b.dataset.team;const cur=tmLeaderOf(team);
+    const sel=document.getElementById('tml');const np=sel?pts.find(x=>x.id===sel.value):null;
+    return{title:'تأكيد تغيير القائد',danger:true,label:'غيّر القائد',
+      body:(np?('هيبقى '+np.name+' قائد '+team+'.'):'هيتغيّر قائد '+team+'.')+(cur?(' و'+cur.name+' هيرجع عضو عادي.'):'')+' الصلاحيات بتتغيّر فورًا.'}},
+  tmmovego:b=>{const team=b.dataset.team;const m=document.getElementById('tmm'),t=document.getElementById('tmt');
+    const p=m?pts.find(x=>x.id===m.value):null;
+    return{title:'تأكيد نقل العضو',danger:true,label:'انقل العضو',
+      body:(p?p.name:'العضو')+' هيتشال من '+(team||'غير مسند')+' وهيتضاف لـ '+((t&&t.value)||'—')+'.'}},
   savemem:b=>{const p=pts.find(x=>x.id===editId);
     return{title:'تأكيد تغيير بيانات العضو',danger:true,label:'احفظ التغييرات',
       body:'هيتغيّر فريق أو دور'+(p?' '+p.name:' العضو')+' وده بيغيّر صلاحياته على النظام فورًا.'}}
@@ -1852,13 +1924,13 @@ function demoData(role){
 
 /* ---------------- shell ---------------- */
 const ROLE_TABS={
-  admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['att','الحضور','cal'],['add','تسجيل نقاط','plus'],
+  admin:[['home','الرئيسية','home'],['mem','الأعضاء','users'],['tm','تقسيمة الفرق','users'],['att','الحضور','cal'],['add','تسجيل نقاط','plus'],
          ['mine','مهامي','mark'],['pts','نقاطي','crown'],['tsk','المهام','tasks'],['rep','التقرير الأسبوعي','cal'],['log','السجل','clock'],['set','الإعدادات','gear']],
   lead:[['home','الرئيسية','home'],['mine','مهامي','mark'],['pts','نقاطي','crown'],['mem','أعضاء فريقي','users'],['tsk','مهام الفريق','tasks']],
   member:[['home','الرئيسية','home'],['mine','مهامي','mark']]
 };
 /* page titles live in each screen's own hero; the topbar keeps chrome only */
-const PAGE_META={home:['',''],mem:['',''],att:['',''],add:['',''],mine:['',''],pts:['',''],tsk:['',''],rep:['',''],log:['',''],set:['','']};
+const PAGE_META={home:['',''],mem:['',''],tm:['',''],att:['',''],add:['',''],mine:['',''],pts:['',''],tsk:['',''],rep:['',''],log:['',''],set:['','']};
 
 let REVEAL=null;
 function grabReveal(){
@@ -1934,7 +2006,7 @@ function show(){
   $('demoPill').hidden=!DEMO;
   if(loading){A.innerHTML=skel();return}
   if(!cfg){A.innerHTML=`<div class="card"><div class="empty">${svg('alert')}<b>مفيش إعدادات</b><span>${esc(msg||'اتأكد إن schema.sql اتشغّل.')}</span></div></div>`;return}
-  const views=role==='admin'?{home:admHome,mem:admMem,att:admAtt,add:admAdd,mine:myTasksCard,pts:myPointsView,tsk:admTask,rep:admReport,log:admLog,set:admSet}
+  const views=role==='admin'?{home:admHome,mem:admMem,tm:teamsView,att:admAtt,add:admAdd,mine:myTasksCard,pts:myPointsView,tsk:admTask,rep:admReport,log:admLog,set:admSet}
     :role==='lead'?{home:leadHome,mine:myTasksCard,pts:myPointsView,mem:leadMem,tsk:leadTask}
     :{home:memberHome,mine:myTasksCard};
   const errHtml=netErr?`<div class="errbar"><span>${pts.length?'تعذر تحديث البيانات من السيرفر. اللي ظاهر تحت آخر نسخة معروفة، وممكن يكون قديم.':'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وجرّب تاني.'}</span><button class="btn s g" data-do="retry">إعادة المحاولة</button></div>`:'';
@@ -3118,6 +3190,106 @@ function admReport(){
       <div class="feed">${near}</div></div>`;
 }
 
+/* ---------- teams overview ---------- */
+let TMM=null, TMMODE='team';
+function tmMembersOf(team){return (pts||[]).filter(p=>(p.teams||[]).indexOf(team)>=0)}
+function tmLeaderOf(team){return (pts||[]).filter(p=>p.lead_of===team)[0]||null}
+function tmCard(team,admin,mine){
+  const mem=tmMembersOf(team), ld=tmLeaderOf(team);
+  const names=mem.length?mem.map(p=>`<span class="tm-chip${p.id===me.id?' me':''}">${esc(p.name)}${p.id===me.id?' · انت':''}</span>`).join('')
+    :`<span class="tiny muted">${admin?'مفيش أعضاء في الفريق ده.':'مش متاح لك تشوف أعضاء الفريق ده.'}</span>`;
+  return `<div class="card tm-card${mine?' tm-mine':''}${ld?'':' tm-nolead'}">
+    <div class="card-h">
+      <div><h2>${esc(team)}${mine?' <span class="chip ok">فريقك</span>':''}${ld?'':' <span class="chip warn">من غير قائد</span>'}</h2>
+        <div class="sub">${ld?('القائد: '+esc(ld.name)):'<span class="tm-nold">الفريق ده مفيش عليه قائد — محتاج تعيين</span>'}</div></div>
+      <span class="chip">${mem.length} عضو</span>
+    </div>
+    <div class="tm-list">${names}</div>
+    ${admin?`<div class="row tm-acts">
+      <button class="btn g s" data-do="tmlead" data-team="${esc(team)}">${svg('lead')} ${ld?'تغيير القائد':'تعيين قائد'}</button>
+      <button class="btn g s" data-do="tmmove" data-team="${esc(team)}">${svg('users')} نقل عضو للفريق ده</button>
+    </div>`:''}
+  </div>`;
+}
+function tmMemberCard(p,admin){
+  const ts=(p.teams||[]);
+  return `<div class="card tm-card${ts.length!==2?' tm-odd':''}">
+    <div class="card-h">
+      <div><h2>${esc(p.name)}${p.id===me.id?' <span class="chip ok">انت</span>':''}</h2>
+        <div class="sub"><span class="mono">${esc(p.member_no||'—')}</span>${p.role==='admin'?' · مسؤول':p.role==='lead'?' · قائد':''}</div></div>
+      <span class="chip ${ts.length===2?'':'warn'}">${ts.length===2?'فريقين':(ts.length===1?'فريق واحد':'من غير فريق')}</span>
+    </div>
+    <div class="tm-list">${ts.length?ts.map(t=>`<span class="tm-chip">${esc(t)}</span>`).join(''):'<span class="tiny muted">من غير فريق</span>'}</div>
+    ${admin?`<div class="row tm-acts"><button class="btn g s" data-do="tmmove" data-team="${esc(ts[0]||'')}">${svg('users')} نقل/إضافة فريق</button></div>`:''}
+  </div>`;
+}
+function teamsView(){
+  const admin=isAdmin();
+  const all=cnt();
+  const teams=TEAMS.slice();
+  const noLead=teams.filter(t=>!tmLeaderOf(t));
+  const noTeam=all.filter(p=>!(p.teams||[]).length);
+  const odd=all.filter(p=>(p.teams||[]).length!==2);
+  const mineTeams=(!admin&&me&&me.teams)||[];
+  const shown=admin?teams:teams.filter(t=>mineTeams.indexOf(t)>=0);
+  const totals=[['الفرق',teams.length,'users',''],['إجمالي الأعضاء',all.length,'mem',''],['فرق من غير قائد',noLead.length,'alert',noLead.length?'warn':''],['أعضاء من غير فريق',noTeam.length,'alert',noTeam.length?'danger':'']];
+  const rest=admin?[]:teams.filter(t=>mineTeams.indexOf(t)<0);
+  const modeBar=admin?`<div class="tfbar" style="margin:0 0 var(--sp-3)">
+      <button class="tfbtn${TMMODE==='team'?' on':''}" data-do="tmview" data-mode="team">بالفريق</button>
+      <button class="tfbtn${TMMODE==='member'?' on':''}" data-do="tmview" data-mode="member">بالعضو</button>
+      <span class="tiny muted" style="align-self:center">${TMMODE==='team'?'كل فريق وأعضاؤه':'كل عضو وفرقه'}</span>
+    </div>`:'';
+  const body=TMMODE==='member'
+    ? `<div class="tm-grid">${all.slice().sort((a,b)=>String(a.member_no||'').localeCompare(String(b.member_no||''),'en',{numeric:true})).map(p=>tmMemberCard(p,admin)).join('')}</div>`
+    : `<div class="tm-grid">${shown.map(t=>tmCard(t,admin,mineTeams.indexOf(t)>=0)).join('')||`<div class="card"><div class="empty">${svg('users')}<b>انت مش في فريق</b><span>كلّم الأدمن يضمك لفريق.</span></div></div>`}</div>`;
+  const oddRows=odd.length?odd.map(p=>`<div class="feed-item">
+      <span class="feed-ico ${p.role==='admin'?'':'warn'}">${svg('alert')}</span>
+      <span class="feed-main"><b>${esc(p.name)}</b><span class="muted tiny">${esc(p.member_no||'—')} · ${(p.teams||[]).length?(p.teams||[]).map(esc).join(' + '):'من غير فريق'}${p.role==='admin'?' · مسؤول':''}</span></span>
+      <span class="feed-right"><span class="chip warn">${(p.teams||[]).length===2?'فريقين':((p.teams||[]).length===1?'فريق واحد':'من غير فريق')}</span></span></div>`).join(''):'';
+  const oddCard=admin?`<div class="card"><div class="card-h"><h2>مش في فريقين بالظبط</h2><span class="muted tiny">القاعدة: كل عضو في فريقين</span></div>
+      <div class="feed">${oddRows||`<div class="empty">${svg('check')}<b>كله مظبوط</b><span>كل الأعضاء في فريقين بالظبط.</span></div>`}</div></div>`:'';
+  return sHead('تقسيمة الفرق',(admin?'تقسيمة الفرق والقادة والأعضاء.':'فرقك في DOSERA — للعرض بس.'),'')
+  +`<div class="statstrip">${totals.map(([l,v,ic,tone])=>`<div class="ss"><span class="ss-ico ${tone}">${svg(ic)}</span><div><b class="num">${v}</b><span>${l}</span></div></div>`).join('')}</div>`
+  +modeBar
+  +body
+  +(admin&&noTeam.length?`<div class="card"><div class="card-h"><h2>أعضاء من غير فريق</h2><span class="muted tiny">${noTeam.length}</span></div>
+      <div class="tm-list">${noTeam.map(p=>`<span class="tm-chip">${esc(p.name)}</span>`).join('')}</div>
+      <div class="row mt"><button class="btn g s" data-do="tmmove" data-team="">ضم عضو لفريق</button></div></div>`:'')
+  +oddCard
+  +(rest.length?`<div class="card"><div class="card-h"><h2>باقي الفرق</h2><span class="muted tiny">الأسماء مش متاحة لك</span></div>
+      <div class="tm-list">${rest.map(t=>`<span class="tm-chip">${esc(t)}</span>`).join('')}</div></div>`:'')
+  +(TMM?tmModal():'');
+}
+function tmModal(){
+  if(!TMM)return '';
+  const team=TMM.team||'';
+  const actives=cnt().filter(p=>p.status!=='inactive');
+  if(TMM.mode==='lead'){
+    const cur=tmLeaderOf(team);
+    return `<div class="modal"><div class="modal-card" role="dialog" aria-modal="true" aria-label="تعيين قائد">
+      <div class="modal-h"><h2>${cur?'تغيير قائد':'تعيين قائد'} ${esc(team)}</h2><button class="iconbtn" data-do="tmcancel" aria-label="إغلاق">${svg('x')}</button></div>
+      <div class="modal-b">
+        <label for="tml">القائد الجديد</label>
+        <select id="tml">${actives.map(p=>`<option value="${p.id}"${cur&&cur.id===p.id?' selected':''}>${esc(p.name)} — ${esc(p.member_no||'')}</option>`).join('')}</select>
+        <div class="note-box sm">${cur?'القائد الحالي '+esc(cur.name)+' هيرجع عضو عادي.':'الفريق ده مفيهوش قائد دلوقتي.'}</div>
+      </div>
+      <div class="modal-f"><button class="btn" data-do="tmsetlead" data-team="${esc(team)}">حفظ القائد</button><button class="btn g" data-do="tmcancel">إلغاء</button></div>
+    </div></div>`;
+  }
+  const pool=team?tmMembersOf(team):cnt().slice().sort((a,b)=>((a.teams||[]).length?1:0)-((b.teams||[]).length?1:0));
+  return `<div class="modal"><div class="modal-card" role="dialog" aria-modal="true" aria-label="نقل عضو">
+    <div class="modal-h"><h2>${team?('نقل عضو من '+esc(team)):'ضم عضو لفريق'}</h2><button class="iconbtn" data-do="tmcancel" aria-label="إغلاق">${svg('x')}</button></div>
+    <div class="modal-b">
+      <label for="tmm">العضو</label>
+      <select id="tmm"><option value="">— اختار —</option>${pool.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.member_no||'')}${(p.teams||[]).length?' ('+esc((p.teams||[]).join(' + '))+')':''}</option>`).join('')}</select>
+      <label for="tmt">الفريق الجديد</label>
+      <select id="tmt">${TEAMS.filter(t=>t!==team).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>
+      <div class="note-box sm">العضو هيتشال من الفريق الحالي وهيتضاف للفريق الجديد (الحد الأقصى فريقين للعضو).</div>
+    </div>
+    <div class="modal-f"><button class="btn" data-do="tmmovego" data-team="${esc(team)}">حفظ النقل</button><button class="btn g" data-do="tmcancel">إلغاء</button></div>
+  </div></div>`;
+}
+
 /* ---------- activity log ---------- */
 function logTone(action){
   if(/حذف/.test(action))return 'er';
@@ -3374,6 +3546,19 @@ Object.assign(DICT,{
   'اسم العضو':'Member','التاريخ':'Date','الحدث':'Event','النوع':'Type'
 });
 Object.assign(DICT,{'تسجيل نقاط':'Log points'});
+Object.assign(DICT,{'بالفريق':'By team','بالعضو':'By member','كل فريق وأعضاؤه':'each team and its members','كل عضو وفرقه':'each member and their teams',
+  'مش في فريقين بالظبط':'Not in exactly two teams','القاعدة: كل عضو في فريقين':'Rule: every member is in exactly two teams',
+  'كله مظبوط':'All good','كل الأعضاء في فريقين بالظبط.':'Every member is in exactly two teams.',
+  'الفريق ده مفيش عليه قائد — محتاج تعيين':'This team has no lead — needs one','نقل/إضافة فريق':'Move / add team'});
+Object.assign(DICT,{'انت':'You','من غير فريق':'No team','نقل عضو':'Move a member','تقسيمة الفرق':'Teams breakdown','تقسيمة الفرق والقادة والأعضاء.':'Teams, leads and members.','فرقك في DOSERA — للعرض بس.':'Your teams in DOSERA — read only.',
+  'من غير قائد':'No lead','تعيين قائد':'Set lead','تغيير القائد':'Change lead','نقل عضو للفريق ده':'Move a member here',
+  'ضم عضو لفريق':'Add a member to a team','باقي الفرق':'Other teams','الأسماء مش متاحة لك':'names not available to you',
+  'أعضاء من غير فريق':'Members without a team','أعضاء من غير فريق':'Members without a team','إجمالي الأعضاء':'Total members',
+  'فرق من غير قائد':'Teams without a lead','فريقك':'Your team','القائد الجديد':'New lead','حفظ القائد':'Save lead',
+  'العضو':'Member','الفريق الجديد':'New team','حفظ النقل':'Save move','مفيش أعضاء في الفريق ده.':'No members in this team.',
+  'مش متاح لك تشوف أعضاء الفريق ده.':'You cannot see this team’s members.','انت مش في فريق':'You are not in a team',
+  'كلّم الأدمن يضمك لفريق.':'Ask the admin to add you to a team.','الفريق ده مفيهوش قائد دلوقتي.':'This team has no lead right now.',
+  'العضو هيتشال من الفريق الحالي وهيتضاف للفريق الجديد (الحد الأقصى فريقين للعضو).':'The member moves out of the current team into the new one (max two teams per member).'});
 Object.assign(DICT,{'التقرير الأسبوعي':'Weekly report','نسخ الملخص':'Copy summary','حسب الفريق':'By team','نقاط مضافة':'Points added',
   'قريبين من الإنذار':'Close to a warning','آخر ٧ أيام':'Last 7 days','آخر ١٤ يوم':'Last 14 days','آخر ٣٠ يوم':'Last 30 days',
   'تحديث التقرير':'Refresh report','مفيش بيانات في الفترة دي':'No data in this period','جرّب توسّع الفترة.':'Try a wider period.',
